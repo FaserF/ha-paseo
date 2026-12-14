@@ -136,4 +136,8 @@ class PaseoEdgeAddonBinarySensor(PaseoBaseBinarySensor):
         if not self.coordinator.data:
             return False
         hostname = str(self.coordinator.data.get("hostname", ""))
-        return "edfe50eb-paseo" in hostname or "hassio" in hostname.lower()
+        return (
+            "edfe50eb-paseo" in hostname
+            or "local-paseo" in hostname
+            or "hassio" in hostname.lower()
+        )
