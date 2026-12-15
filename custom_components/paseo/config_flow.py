@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.service_info.hassio import HassioServiceInfo
+
+if TYPE_CHECKING:
+    from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 from .client import CannotConnect, InvalidAuth, PaseoClient
 from .const import (
