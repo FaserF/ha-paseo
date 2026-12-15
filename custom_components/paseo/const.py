@@ -20,6 +20,13 @@ CONF_AI_TASK_PROMPT: Final = "ai_task_prompt"
 CONF_WORKSPACE: Final = "workspace"
 CONF_AUTO_ACCEPT: Final = "auto_accept"
 CONF_POLL_INTERVAL: Final = "poll_interval"
+CONF_AUTO_SYNC_INTEGRATIONS: Final = "auto_sync_integrations"
+CONF_MCPHUB_ENABLED: Final = "mcphub_enabled"
+CONF_MCPHUB_URL: Final = "mcphub_url"
+CONF_MCPHUB_API_KEY: Final = "mcphub_api_key"
+CONF_AGY_ENABLED: Final = "agy_enabled"
+CONF_AGY_URL: Final = "agy_url"
+CONF_AGY_API_KEY: Final = "agy_api_key"
 
 # Default values
 DEFAULT_NAME: Final = "Paseo"
@@ -63,10 +70,13 @@ SERVICE_STOP_AGENT: Final = "stop_agent"
 SERVICE_EXECUTE_TASK: Final = "execute_task"
 SERVICE_VALIDATE_CONFIG: Final = "validate_config"
 SERVICE_REFRESH_STATUS: Final = "refresh_status"
+SERVICE_LIST_SERVERS: Final = "list_servers"
+SERVICE_SYNC_INTEGRATIONS: Final = "sync_integrations"
 
 # Data dict keys
 DATA_COORDINATOR: Final = "coordinator"
 DATA_CLIENT: Final = "client"
 
-# Ingress / HA Add-on slug
-PASEO_ADDON_SLUG: Final = "edfe50eb_paseo"
+# Ingress / HA Add-on slugs
+PASEO_ADDON_SLUG: Final = "605cee21_paseo"
+PASEO_ADDON_SLUGS: Final = ("605cee21_paseo", "edfe50eb_paseo")

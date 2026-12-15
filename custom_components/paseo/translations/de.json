@@ -35,7 +35,14 @@
           "temperature": "Generierungs-Temperatur",
           "top_p": "Top P",
           "max_tokens": "Maximale Tokens",
-          "poll_interval": "Telemetrie-Abrufintervall (Sekunden)"
+          "poll_interval": "Telemetrie-Abrufintervall (Sekunden)",
+          "auto_sync_integrations": "Companion-Konfigurationen automatisch synchronisieren (MCPHub & Antigravity)",
+          "mcphub_enabled": "ha-mcphub Sync aktivieren",
+          "mcphub_url": "MCPHub API-URL",
+          "mcphub_api_key": "MCPHub API-Schluessel",
+          "agy_enabled": "Antigravity Headless Sync aktivieren",
+          "agy_url": "Antigravity Headless Status-URL",
+          "agy_api_key": "Antigravity Headless API-Token"
         }
       }
     }

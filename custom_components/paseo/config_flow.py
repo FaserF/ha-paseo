@@ -13,10 +13,17 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .client import CannotConnect, InvalidAuth, PaseoClient
 from .const import (
+    CONF_AGY_API_KEY,
+    CONF_AGY_ENABLED,
+    CONF_AGY_URL,
     CONF_AI_TASK_MODEL,
     CONF_AI_TASK_PROMPT,
     CONF_API_KEY,
     CONF_AUTO_ACCEPT,
+    CONF_AUTO_SYNC_INTEGRATIONS,
+    CONF_MCPHUB_API_KEY,
+    CONF_MCPHUB_ENABLED,
+    CONF_MCPHUB_URL,
     CONF_NAME,
     CONF_POLL_INTERVAL,
     CONF_URL,
@@ -32,6 +39,37 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _discover_paseo_companions(hass: Any) -> dict[str, Any]:
+    """Auto-discover configured ha-mcphub and agy_headless entries in Home Assistant."""
+    discovered: dict[str, Any] = {
+        CONF_MCPHUB_ENABLED: False,
+        CONF_MCPHUB_URL: "",
+        CONF_MCPHUB_API_KEY: "",
+        CONF_AGY_ENABLED: False,
+        CONF_AGY_URL: "",
+        CONF_AGY_API_KEY: "",
+    }
+    if hass is None:
+        return discovered
+    for entry in hass.config_entries.async_entries("mcphub"):
+        cfg = {**entry.data, **entry.options}
+        url = str(cfg.get("api_url") or "").strip().rstrip("/")
+        if url:
+            discovered[CONF_MCPHUB_ENABLED] = True
+            discovered[CONF_MCPHUB_URL] = url
+            discovered[CONF_MCPHUB_API_KEY] = str(cfg.get("api_key") or "").strip()
+            break
+    for entry in hass.config_entries.async_entries("agy_headless"):
+        cfg = {**entry.data, **entry.options}
+        url = str(cfg.get("status_url") or "").strip().rstrip("/")
+        if url:
+            discovered[CONF_AGY_ENABLED] = True
+            discovered[CONF_AGY_URL] = url
+            discovered[CONF_AGY_API_KEY] = str(cfg.get("api_token") or "").strip()
+            break
+    return discovered
 
 
 class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -104,10 +142,12 @@ class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_hassio(self, discovery_info: dict[str, Any]) -> FlowResult:
         """Handle Supervisor Add-on discovery."""
-        url = f"http://{discovery_info.get('host', 'edfe50eb-paseo')}:6767"
-        name = "Paseo (Edge Add-on)"
+        slug = str(discovery_info.get("slug") or discovery_info.get("addon") or "605cee21_paseo")
+        host = str(discovery_info.get("host") or slug.replace("_", "-")).strip()
+        url = f"http://{host}:6767"
+        name = "Paseo (HA Add-on)"
 
-        await self.async_set_unique_id("edfe50eb_paseo_addon")
+        await self.async_set_unique_id(f"{slug}_addon")
         self._abort_if_unique_id_configured()
 
         return await self.async_step_user(
@@ -141,7 +181,8 @@ class PaseoOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
-        options = self.config_entry.options
+        discovered = _discover_paseo_companions(self.hass)
+        options = {**discovered, **self.config_entry.options}
 
         schema = vol.Schema(
             {
@@ -165,6 +206,34 @@ class PaseoOptionsFlow(config_entries.OptionsFlow):
                     CONF_POLL_INTERVAL,
                     default=options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
                 ): vol.All(vol.Coerce(int), vol.Range(min=10, max=3600)),
+                vol.Optional(
+                    CONF_AUTO_SYNC_INTEGRATIONS,
+                    default=options.get(CONF_AUTO_SYNC_INTEGRATIONS, True),
+                ): bool,
+                vol.Optional(
+                    CONF_MCPHUB_ENABLED,
+                    default=options.get(CONF_MCPHUB_ENABLED, False),
+                ): bool,
+                vol.Optional(
+                    CONF_MCPHUB_URL,
+                    default=options.get(CONF_MCPHUB_URL, ""),
+                ): str,
+                vol.Optional(
+                    CONF_MCPHUB_API_KEY,
+                    default=options.get(CONF_MCPHUB_API_KEY, ""),
+                ): str,
+                vol.Optional(
+                    CONF_AGY_ENABLED,
+                    default=options.get(CONF_AGY_ENABLED, False),
+                ): bool,
+                vol.Optional(
+                    CONF_AGY_URL,
+                    default=options.get(CONF_AGY_URL, ""),
+                ): str,
+                vol.Optional(
+                    CONF_AGY_API_KEY,
+                    default=options.get(CONF_AGY_API_KEY, ""),
+                ): str,
             }
         )
 
