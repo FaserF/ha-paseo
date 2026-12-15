@@ -7,9 +7,10 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 from .client import CannotConnect, InvalidAuth, PaseoClient
 from .const import (
@@ -79,7 +80,7 @@ class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
 
@@ -140,10 +141,16 @@ class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_hassio(self, discovery_info: dict[str, Any]) -> FlowResult:
+    async def async_step_hassio(
+        self, discovery_info: HassioServiceInfo
+    ) -> ConfigFlowResult:
         """Handle Supervisor Add-on discovery."""
-        slug = str(discovery_info.get("slug") or discovery_info.get("addon") or "605cee21_paseo")
-        host = str(discovery_info.get("host") or slug.replace("_", "-")).strip()
+        if isinstance(discovery_info, dict):
+            slug = str(discovery_info.get("slug") or discovery_info.get("addon") or "605cee21_paseo")
+            host = str(discovery_info.get("host") or slug.replace("_", "-")).strip()
+        else:
+            slug = str(getattr(discovery_info, "slug", "605cee21_paseo") or "605cee21_paseo")
+            host = str(getattr(discovery_info, "host", slug.replace("_", "-")) or slug.replace("_", "-")).strip()
         url = f"http://{host}:6767"
         name = "Paseo (HA Add-on)"
 
@@ -176,7 +183,7 @@ class PaseoOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Manage the options."""
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)

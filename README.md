@@ -4,10 +4,12 @@
 
 # Paseo for Home Assistant
 
-[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
+<!-- ha-marketplace:exclude-start -->
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![CI](https://github.com/FaserF/ha-paseo/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-paseo/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Semantic Versioning: SemVer](https://img.shields.io/badge/versioning-SemVer-informational.svg)](https://semver.org)
+<!-- ha-marketplace:exclude-end -->
 
 Home Assistant custom integration for **Paseo AI Code Studio & Autonomous Agent Daemon**. Seamlessly bridges Home Assistant to your local Edge add-on or remote cloud Paseo instances (Oracle Cloud VM, Dell Precision worker nodes, or Headscale/Tailscale mesh), providing autonomous code modification in `/config`, real-time MCP agent control, native Home Assistant Assist voice pipelines, AI task engines, configuration diagnostics, and full telemetry.
 
@@ -16,15 +18,18 @@ Home Assistant custom integration for **Paseo AI Code Studio & Autonomous Agent 
 ## 🌟 Key Features & Platforms
 
 ### 1. 🗣️ Native Assist Voice & Conversation Agent (`conversation.paseo_*`)
+
 - **Built-in Smart Home Tool Calling**: Directly control lights, switches, climates, query states, run scripts, and trigger automations via Home Assistant's native LLM Assist API.
 - **Autonomous Multi-Turn Reasoning**: Capable of executing up to 10 sequential tool iterations in a single conversation turn to fulfill complex multi-device instructions.
 - **Template System Prompts**: Full Jinja2 rendering support for system instructions, plus dynamic temperature, top_p, and token parameters.
 
 ### 2. 🧠 Autonomous AI Task Engine (`ai_task.paseo_*`)
+
 - **Native 2026 AI Task Compliance**: Compliant with Home Assistant's autonomous AI Task specifications.
 - **Automated Smarthome Engineering**: Autonomously draft blueprints, validate YAML syntax, fix broken configurations, and audit smart home automations directly inside `/config`.
 
 ### 3. 📊 Daemon & Server Telemetry Sensors (`sensor.paseo_*`)
+
 - `sensor.paseo_status`: Operational status of the daemon (`operational`, `degraded`, `offline`).
 - `sensor.paseo_latency`: Roundtrip ping response latency in milliseconds.
 - `sensor.paseo_version`: Paseo daemon software version (e.g. `0.11.4`).
@@ -34,21 +39,25 @@ Home Assistant custom integration for **Paseo AI Code Studio & Autonomous Agent 
 - `sensor.paseo_workspace`: Active filesystem directory (e.g. `/config`, `/addons`).
 
 ### 4. 🛡️ System Binary Sensors (`binary_sensor.paseo_*`)
+
 - `binary_sensor.paseo_connected`: True when the Paseo daemon is reachable and responding.
 - `binary_sensor.paseo_problem`: Flags connectivity, authentication, or daemon degraded health.
 - `binary_sensor.paseo_busy`: Turns on whenever autonomous agents are actively running.
 - `binary_sensor.paseo_edge_addon_host`: Distinguishes local Home Assistant Edge Add-on instances from remote Cloud nodes.
 
 ### 5. 🎛️ Dynamic Model Selectors (`select.paseo_*`)
+
 - **`select.paseo_conversation_model`**: Dynamically switch the Assist model on the fly (e.g., `omniroute/coding-cascade`, `omniroute/fast-cascade`).
 - **`select.paseo_ai_task_model`**: Dynamically switch the reasoning model for background AI tasks.
 
 ### 6. ⚡ Autonomous Switches & Action Buttons (`switch` & `button`)
+
 - **`switch.paseo_autonomous_execution`**: Toggle autonomous tool permissions and auto-accept modes.
 - **`button.paseo_refresh_telemetry`**: Force an instant data poll and update diagnostic attributes.
 - **`button.paseo_validate_home_configuration`**: Trigger Home Assistant configuration validation before reloading or restarting.
 
 ### 7. 🛠️ Custom Services (`services.yaml`)
+
 - **`paseo.create_agent`**: Spawns an autonomous Paseo agent with custom prompts, roles (`code`, `plan`, `build`, `ask`), and workspace targets.
 - **`paseo.send_prompt`**: Steer or provide follow-up directives to an existing agent.
 - **`paseo.stop_agent`**: Cancel or interrupt an active agent.
@@ -58,11 +67,12 @@ Home Assistant custom integration for **Paseo AI Code Studio & Autonomous Agent 
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## 🚀 Installation
 
-### Option 1: HACS (Recommended)
+### Option 1: Home Assistant Marketplace (fka HACS) (Recommended)
 
-1. Open **HACS** in Home Assistant.
+1. Open **Home Assistant Marketplace (fka HACS)** in Home Assistant.
 2. Navigate to **Integrations**, click the three dots in the upper right corner, and select **Custom repositories**.
 3. Add `https://github.com/FaserF/ha-paseo` with category **Integration**.
 4. Search for **Paseo**, click **Download**, and restart Home Assistant.
@@ -74,6 +84,7 @@ Home Assistant custom integration for **Paseo AI Code Studio & Autonomous Agent 
 3. Restart Home Assistant.
 
 ---
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration & Multi-Node Support
 
@@ -93,12 +104,12 @@ Paseo supports configuring multiple instances simultaneously (e.g., your **Oracl
 This integration adheres to strict semantic versioning (`major.minor.patch`), robust linting with `ruff`, strict type checking with `mypy`, and automated test suites with `pytest`.
 
 Run the test suite locally:
+
 ```bash
 pytest tests/ -v
 ```
 
 ---
-
 
 ## 🔌 Recommended Hardware & Ecosystem Links
 
