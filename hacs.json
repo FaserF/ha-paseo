@@ -2,5 +2,6 @@
   "name": "Paseo",
   "render_readme": true,
   "zip_release": true,
-  "filename": "paseo.zip"
+  "filename": "paseo.zip",
+  "homeassistant": "2026.12.0"
 }
