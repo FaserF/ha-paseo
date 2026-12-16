@@ -44,35 +44,25 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
+from .config_flow_base import discover_companion_entries
+
+
 def _discover_paseo_companions(hass: Any) -> dict[str, Any]:
-    """Auto-discover configured ha-mcphub and agy_headless entries in Home Assistant."""
-    discovered: dict[str, Any] = {
-        CONF_MCPHUB_ENABLED: False,
-        CONF_MCPHUB_URL: "",
-        CONF_MCPHUB_API_KEY: "",
-        CONF_AGY_ENABLED: False,
-        CONF_AGY_URL: "",
-        CONF_AGY_API_KEY: "",
+    """Auto-discover configured ha-mcphub and agy_headless entries via centralized config_flow_base."""
+    companions = discover_companion_entries(
+        hass,
+        {"mcphub": ("api_url", "api_key"), "agy_headless": ("status_url", "api_token")},
+    )
+    mcphub = companions.get("mcphub", {})
+    agy = companions.get("agy_headless", {})
+    return {
+        CONF_MCPHUB_ENABLED: bool(mcphub.get("api_url")),
+        CONF_MCPHUB_URL: str(mcphub.get("api_url") or "").strip().rstrip("/"),
+        CONF_MCPHUB_API_KEY: str(mcphub.get("api_key") or "").strip(),
+        CONF_AGY_ENABLED: bool(agy.get("status_url")),
+        CONF_AGY_URL: str(agy.get("status_url") or "").strip().rstrip("/"),
+        CONF_AGY_API_KEY: str(agy.get("api_token") or "").strip(),
     }
-    if hass is None:
-        return discovered
-    for entry in hass.config_entries.async_entries("mcphub"):
-        cfg = {**entry.data, **entry.options}
-        url = str(cfg.get("api_url") or "").strip().rstrip("/")
-        if url:
-            discovered[CONF_MCPHUB_ENABLED] = True
-            discovered[CONF_MCPHUB_URL] = url
-            discovered[CONF_MCPHUB_API_KEY] = str(cfg.get("api_key") or "").strip()
-            break
-    for entry in hass.config_entries.async_entries("agy_headless"):
-        cfg = {**entry.data, **entry.options}
-        url = str(cfg.get("status_url") or "").strip().rstrip("/")
-        if url:
-            discovered[CONF_AGY_ENABLED] = True
-            discovered[CONF_AGY_URL] = url
-            discovered[CONF_AGY_API_KEY] = str(cfg.get("api_token") or "").strip()
-            break
-    return discovered
 
 
 class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
