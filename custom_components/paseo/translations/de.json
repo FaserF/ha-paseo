@@ -9,12 +9,20 @@
           "url": "Daemon-URL",
           "api_key": "Daemon-Passwort / API-Schlüssel (optional)"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zu Paseo fehlgeschlagen. Bitte prüfe die Endpunkt-URL und den Port (Standard: 6767).",
       "invalid_auth": "Ungültige Anmeldedaten (Paseo-Passwort fehlerhaft).",
-      "unknown": "Unerwarteter Fehler bei der Kommunikation mit Paseo."
+      "unknown": "Unerwarteter Fehler bei der Kommunikation mit Paseo.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
     },
     "abort": {
       "already_configured": "Diese Paseo-Instanz ist bereits konfiguriert."

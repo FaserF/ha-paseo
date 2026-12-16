@@ -44,7 +44,11 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
-from .config_flow_base import discover_companion_entries
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    discover_companion_entries,
+)
 
 
 def _discover_paseo_companions(hass: Any) -> dict[str, Any]:
@@ -65,7 +69,7 @@ def _discover_paseo_companions(hass: Any) -> dict[str, Any]:
     }
 
 
-class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for Paseo."""
 
     VERSION = 1
@@ -94,7 +98,7 @@ class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._abort_if_unique_id_configured()
 
                 title = name if name != DEFAULT_NAME else hostname
-                return self.async_create_entry(
+                return await self.async_finish_with_privacy(
                     title=title,
                     data={
                         CONF_URL: url,
@@ -166,7 +170,7 @@ class PaseoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return PaseoOptionsFlow(config_entry)
 
 
-class PaseoOptionsFlow(config_entries.OptionsFlow):
+class PaseoOptionsFlow(BaseOptionsFlow):
     """Handle options flow for Paseo integration."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:

@@ -9,12 +9,20 @@
           "url": "Daemon URL",
           "api_key": "Daemon Password / API Key (optional)"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to Paseo. Please verify the endpoint URL and port (default: 6767).",
       "invalid_auth": "Invalid authentication credentials (Paseo password mismatch).",
-      "unknown": "An unexpected error occurred while communicating with Paseo."
+      "unknown": "An unexpected error occurred while communicating with Paseo.",
+      "privacy_required": "Please confirm the data processing notice to continue."
     },
     "abort": {
       "already_configured": "This Paseo instance is already configured."

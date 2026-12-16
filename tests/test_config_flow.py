@@ -42,6 +42,9 @@ async def test_flow_user_success(mock_hass, mock_client):
                 CONF_API_KEY: "secret_pass",
             }
         )
+        assert result["type"] == "form"
+        assert result["step_id"] == "privacy"
+        result = await flow.async_step_privacy({"privacy_accepted": True})
         assert result["type"] == "create_entry"
         assert result["title"] == "Oracle VM Paseo"
         assert result["data"][CONF_URL] == "http://100.64.0.1:6767"
@@ -99,6 +102,9 @@ async def test_flow_hassio_discovery(mock_hass, mock_client):
         "custom_components.paseo.config_flow.PaseoClient", return_value=mock_client
     ):
         result = await flow.async_step_hassio({"host": "edfe50eb-paseo"})
+        assert result["type"] == "form"
+        assert result["step_id"] == "privacy"
+        result = await flow.async_step_privacy({"privacy_accepted": True})
         assert result["type"] == "create_entry"
         assert "Paseo" in result["title"]
 
