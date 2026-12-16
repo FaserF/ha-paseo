@@ -57,7 +57,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         f"{DOMAIN}_first_refresh_{entry.entry_id}",
     )
     if {**entry.data, **entry.options}.get("auto_sync_integrations", True):
-        hass.async_create_task(hass.services.async_call(DOMAIN, "sync_integrations", {}))
+        entry.async_create_background_task(
+            hass,
+            hass.services.async_call(DOMAIN, "sync_integrations", {}),
+            f"{DOMAIN}_sync_integrations",
+        )
     return True
 
 
