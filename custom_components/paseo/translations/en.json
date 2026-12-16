@@ -26,6 +26,9 @@
     },
     "abort": {
       "already_configured": "This Paseo instance is already configured."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {

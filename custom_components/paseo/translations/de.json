@@ -26,6 +26,9 @@
     },
     "abort": {
       "already_configured": "Diese Paseo-Instanz ist bereits konfiguriert."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {
