@@ -6,7 +6,7 @@
 
 <!-- ha-marketplace:exclude-start -->
 [![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
-[![CI](https://github.com/FaserF/ha-paseo/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-paseo/actions)
+[![CI](https://github.com/FaserF/ha-paseo/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-paseo/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Semantic Versioning: SemVer](https://img.shields.io/badge/versioning-SemVer-informational.svg)](https://semver.org)
 <!-- ha-marketplace:exclude-end -->
