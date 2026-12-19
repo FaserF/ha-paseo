@@ -144,11 +144,6 @@ pytest tests/ -v
 | **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
 
 ---
-
-## 📄 License & Credits
-
-Distributed under the **MIT License**. Created and maintained by [FaserF](https://github.com/FaserF).
-Logo and branding assets property of [Paseo](https://github.com/getpaseo).
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
