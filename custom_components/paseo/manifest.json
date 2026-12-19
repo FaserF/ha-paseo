@@ -12,7 +12,7 @@
   "connectivity": [
     "network"
   ],
-  "documentation": "https://github.com/FaserF/ha-paseo",
+  "documentation": "https://faserf.github.io/ha-paseo/",
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/FaserF/ha-paseo/issues",
