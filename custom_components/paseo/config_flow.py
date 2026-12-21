@@ -142,11 +142,20 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Handle Supervisor Add-on discovery."""
         if isinstance(discovery_info, dict):
-            slug = str(discovery_info.get("slug") or discovery_info.get("addon") or "605cee21_paseo")
+            slug = str(
+                discovery_info.get("slug")
+                or discovery_info.get("addon")
+                or "605cee21_paseo"
+            )
             host = str(discovery_info.get("host") or slug.replace("_", "-")).strip()
         else:
-            slug = str(getattr(discovery_info, "slug", "605cee21_paseo") or "605cee21_paseo")
-            host = str(getattr(discovery_info, "host", slug.replace("_", "-")) or slug.replace("_", "-")).strip()
+            slug = str(
+                getattr(discovery_info, "slug", "605cee21_paseo") or "605cee21_paseo"
+            )
+            host = str(
+                getattr(discovery_info, "host", slug.replace("_", "-"))
+                or slug.replace("_", "-")
+            ).strip()
         url = f"http://{host}:6767"
         name = "Paseo (HA Add-on)"
 

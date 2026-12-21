@@ -168,13 +168,17 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             url = str(cfg.get("url") or "").strip().rstrip("/")
             rt = hass.data.get(DOMAIN, {}).get(entry.entry_id) or {}
             coord = rt.get("coordinator")
-            servers.append({
-                "id": entry.entry_id,
-                "name": entry.title or url or entry.entry_id,
-                "base_url": url,
-                "api_token": str(cfg.get("api_key") or ""),
-                "is_online": bool(getattr(coord, "last_update_success", True)) if coord else True,
-            })
+            servers.append(
+                {
+                    "id": entry.entry_id,
+                    "name": entry.title or url or entry.entry_id,
+                    "base_url": url,
+                    "api_token": str(cfg.get("api_key") or ""),
+                    "is_online": bool(getattr(coord, "last_update_success", True))
+                    if coord
+                    else True,
+                }
+            )
         return {"servers": servers}
 
     async def handle_sync_integrations(call: ServiceCall) -> None:
@@ -217,9 +221,16 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             if cfg.get("api_key"):
                 headers["Authorization"] = f"Bearer {cfg['api_key']}"
             try:
-                await session.post(f"{url}/api/integrations-sync", json=payload, headers=headers, timeout=8)
+                await session.post(
+                    f"{url}/api/integrations-sync",
+                    json=payload,
+                    headers=headers,
+                    timeout=8,
+                )
             except Exception as err:  # noqa: BLE001
-                _LOGGER.debug("Paseo companion sync skipped for %s: %s", entry.title, err)
+                _LOGGER.debug(
+                    "Paseo companion sync skipped for %s: %s", entry.title, err
+                )
 
     for name, handler, schema in [
         (SERVICE_CREATE_AGENT, handle_create_agent, SCHEMA_CREATE_AGENT),
