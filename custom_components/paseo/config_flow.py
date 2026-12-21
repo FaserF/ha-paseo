@@ -1,4 +1,4 @@
-﻿"""Config flow for the Paseo integration."""
+"""Config flow for the Paseo integration."""
 
 from __future__ import annotations
 
