@@ -1,4 +1,4 @@
-"""Config flow for the Paseo integration."""
+﻿"""Config flow for the Paseo integration."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
-from .config_flow_base import (
+from .config_flow_base import (  # noqa: E402
     BaseConfigFlow,
     BaseOptionsFlow,
     discover_companion_entries,
