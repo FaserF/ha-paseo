@@ -47,6 +47,11 @@ _LOGGER = logging.getLogger(__name__)
 from .config_flow_base import (  # noqa: E402
     BaseConfigFlow,
     BaseOptionsFlow,
+    build_boolean_selector,
+    build_number_selector,
+    build_password_selector,
+    build_text_selector,
+    build_url_selector,
     discover_companion_entries,
 )
 
@@ -125,17 +130,78 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_NAME, default=DEFAULT_NAME): str,
-                vol.Required(CONF_URL, default=DEFAULT_URL): str,
-                vol.Optional(CONF_API_KEY): str,
+                vol.Required(CONF_NAME, default=DEFAULT_NAME): build_text_selector(),
+                vol.Required(CONF_URL, default=DEFAULT_URL): build_url_selector(),
+                vol.Optional(CONF_API_KEY): build_password_selector(),
             }
         )
 
-        return self.async_show_form(
-            step_id="user",
-            data_schema=schema,
+        return self.async_show_start_screen(
+            schema,
             errors=errors,
         )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle reconfiguration of an existing Paseo entry."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            url = user_input[CONF_URL].rstrip("/")
+            api_key = user_input.get(CONF_API_KEY, "")
+            name = user_input.get(CONF_NAME, entry.title)
+            client = PaseoClient(url, api_key=api_key, session=async_get_clientsession(self.hass))
+            try:
+                await client.async_get_status()
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.exception("Unexpected exception reconfiguring Paseo: %s", exc)
+                errors["base"] = "unknown"
+            else:
+                return await self.async_reconfigure_entry(
+                    {CONF_NAME: name, CONF_URL: url, CONF_API_KEY: api_key},
+                    title=name,
+                )
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_NAME, default=entry.data.get(CONF_NAME, DEFAULT_NAME)): build_text_selector(),
+                vol.Required(CONF_URL, default=entry.data.get(CONF_URL, DEFAULT_URL)): build_url_selector(),
+                vol.Optional(CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")): build_password_selector(),
+            }
+        )
+        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+
+    async def async_step_reauth(
+        self, entry_data: dict[str, Any]
+    ) -> ConfigFlowResult:
+        """Handle reauthentication request."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm updated API key for Paseo."""
+        errors: dict[str, str] = {}
+        entry = self._get_reauth_entry()
+        if user_input is not None:
+            api_key = user_input.get(CONF_API_KEY, "")
+            client = PaseoClient(
+                entry.data[CONF_URL], api_key=api_key, session=async_get_clientsession(self.hass)
+            )
+            try:
+                await client.async_get_status()
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            else:
+                return await self.async_reauth_entry({CONF_API_KEY: api_key})
+        schema = vol.Schema({vol.Required(CONF_API_KEY): build_password_selector()})
+        return self.async_show_form(step_id="reauth_confirm", data_schema=schema, errors=errors)
 
     async def async_step_hassio(
         self, discovery_info: HassioServiceInfo
@@ -180,73 +246,95 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
 
 class PaseoOptionsFlow(BaseOptionsFlow):
-    """Handle options flow for Paseo integration."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
+    """Handle options flow for Paseo integration with categorized menus."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Manage the options."""
+        """Show categorized options menu or accept direct legacy dict submissions."""
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            return self.async_save_options(user_input)
+        return self.async_show_options_menu(
+            ["ai_models", "workspace", "integrations", "polling"]
+        )
 
-        discovered = _discover_paseo_companions(self.hass)
-        options = {**discovered, **self.config_entry.options}
-
+    async def async_step_ai_models(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure AI task model and prompt."""
+        if user_input is not None:
+            return self.async_save_options(user_input)
         schema = vol.Schema(
             {
                 vol.Optional(
                     CONF_AI_TASK_MODEL,
-                    default=options.get(CONF_AI_TASK_MODEL, DEFAULT_AI_TASK_MODEL),
-                ): str,
+                    default=self.get_option(CONF_AI_TASK_MODEL, DEFAULT_AI_TASK_MODEL),
+                ): build_text_selector(),
                 vol.Optional(
                     CONF_AI_TASK_PROMPT,
-                    default=options.get(CONF_AI_TASK_PROMPT, DEFAULT_AI_TASK_PROMPT),
-                ): str,
-                vol.Optional(
-                    CONF_WORKSPACE,
-                    default=options.get(CONF_WORKSPACE, DEFAULT_WORKSPACE),
-                ): str,
-                vol.Optional(
-                    CONF_AUTO_ACCEPT,
-                    default=options.get(CONF_AUTO_ACCEPT, DEFAULT_AUTO_ACCEPT),
-                ): bool,
-                vol.Optional(
-                    CONF_POLL_INTERVAL,
-                    default=options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
-                ): vol.All(vol.Coerce(int), vol.Range(min=10, max=3600)),
-                vol.Optional(
-                    CONF_AUTO_SYNC_INTEGRATIONS,
-                    default=options.get(CONF_AUTO_SYNC_INTEGRATIONS, True),
-                ): bool,
-                vol.Optional(
-                    CONF_MCPHUB_ENABLED,
-                    default=options.get(CONF_MCPHUB_ENABLED, False),
-                ): bool,
-                vol.Optional(
-                    CONF_MCPHUB_URL,
-                    default=options.get(CONF_MCPHUB_URL, ""),
-                ): str,
-                vol.Optional(
-                    CONF_MCPHUB_API_KEY,
-                    default=options.get(CONF_MCPHUB_API_KEY, ""),
-                ): str,
-                vol.Optional(
-                    CONF_AGY_ENABLED,
-                    default=options.get(CONF_AGY_ENABLED, False),
-                ): bool,
-                vol.Optional(
-                    CONF_AGY_URL,
-                    default=options.get(CONF_AGY_URL, ""),
-                ): str,
-                vol.Optional(
-                    CONF_AGY_API_KEY,
-                    default=options.get(CONF_AGY_API_KEY, ""),
-                ): str,
+                    default=self.get_option(CONF_AI_TASK_PROMPT, DEFAULT_AI_TASK_PROMPT),
+                ): build_text_selector(multiline=True),
             }
         )
+        return self.async_show_form(step_id="ai_models", data_schema=schema)
 
-        return self.async_show_form(step_id="init", data_schema=schema)
+    async def async_step_workspace(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure workspace path and execution behavior."""
+        if user_input is not None:
+            return self.async_save_options(user_input)
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_WORKSPACE,
+                    default=self.get_option(CONF_WORKSPACE, DEFAULT_WORKSPACE),
+                ): build_text_selector(),
+                vol.Optional(
+                    CONF_AUTO_ACCEPT,
+                    default=bool(self.get_option(CONF_AUTO_ACCEPT, DEFAULT_AUTO_ACCEPT)),
+                ): build_boolean_selector(),
+                vol.Optional(
+                    CONF_AUTO_SYNC_INTEGRATIONS,
+                    default=bool(self.get_option(CONF_AUTO_SYNC_INTEGRATIONS, True)),
+                ): build_boolean_selector(),
+            }
+        )
+        return self.async_show_form(step_id="workspace", data_schema=schema)
+
+    async def async_step_integrations(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure companion MCPHub & AGY Headless links (auto-prefilled)."""
+        if user_input is not None:
+            return self.async_save_options(user_input)
+        discovered = _discover_paseo_companions(self.hass)
+        entry_opts = self._entry.options if self._entry is not None else {}
+        opts = {**discovered, **entry_opts}
+        schema = vol.Schema(
+            {
+                vol.Optional(CONF_MCPHUB_ENABLED, default=bool(opts.get(CONF_MCPHUB_ENABLED, False))): build_boolean_selector(),
+                vol.Optional(CONF_MCPHUB_URL, default=str(opts.get(CONF_MCPHUB_URL, ""))): build_url_selector(),
+                vol.Optional(CONF_MCPHUB_API_KEY, default=str(opts.get(CONF_MCPHUB_API_KEY, ""))): build_password_selector(),
+                vol.Optional(CONF_AGY_ENABLED, default=bool(opts.get(CONF_AGY_ENABLED, False))): build_boolean_selector(),
+                vol.Optional(CONF_AGY_URL, default=str(opts.get(CONF_AGY_URL, ""))): build_url_selector(),
+                vol.Optional(CONF_AGY_API_KEY, default=str(opts.get(CONF_AGY_API_KEY, ""))): build_password_selector(),
+            }
+        )
+        return self.async_show_form(step_id="integrations", data_schema=schema)
+
+    async def async_step_polling(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure polling interval."""
+        if user_input is not None:
+            return self.async_save_options(user_input)
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_POLL_INTERVAL,
+                    default=int(self.get_option(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL)),
+                ): build_number_selector(10, 3600, step=10, unit="s"),
+            }
+        )
+        return self.async_show_form(step_id="polling", data_schema=schema)

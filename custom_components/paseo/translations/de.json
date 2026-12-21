@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mit Paseo verbinden",
-        "description": "Konfiguriere die Endpunkt-URL und das optionale Autorisierungspasswort für deinen Paseo-Daemon (Oracle Cloud VM, Home Assistant Edge Add-on oder lokaler Worker).",
+        "description": "{start_banner}\n\nKonfiguriere die Endpunkt-URL und das optionale Autorisierungspasswort für deinen Paseo-Daemon (Oracle Cloud VM, Home Assistant Edge Add-on oder lokaler Worker).",
         "data": {
           "name": "Instanzname",
           "url": "Daemon-URL",
@@ -12,7 +12,7 @@
       },
       "privacy": {
         "title": "Datenverarbeitung & Datenschutz",
-        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
         "data": {
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
         }
@@ -22,13 +22,25 @@
       "cannot_connect": "Verbindung zu Paseo fehlgeschlagen. Bitte prüfe die Endpunkt-URL und den Port (Standard: 6767).",
       "invalid_auth": "Ungültige Anmeldedaten (Paseo-Passwort fehlerhaft).",
       "unknown": "Unerwarteter Fehler bei der Kommunikation mit Paseo.",
-      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
+      "invalid_url": "Ungültiges URL-Format.",
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen."
     },
     "abort": {
-      "already_configured": "Diese Paseo-Instanz ist bereits konfiguriert."
+      "already_configured": "Diese Paseo-Instanz ist bereits konfiguriert.",
+      "reauth_successful": "Erneute Authentifizierung erfolgreich.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
+      "single_instance_allowed": "Es wird nur eine Instanz unterstützt.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "progress": {
-      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft...",
+      "discovering": "Suche nach lokalen Diensten und Geräten...",
+      "searching": "Suche verfügbare Einträge...",
+      "validating": "Zugangsdaten werden geprüft und Metadaten geladen...",
+      "authenticating": "Authentifizierung läuft...",
+      "loading": "Optionen und Dienstfunktionen werden geladen..."
     }
   },
   "options": {
