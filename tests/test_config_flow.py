@@ -114,7 +114,7 @@ async def test_options_flow(mock_hass, mock_config_entry):
     flow.hass = mock_hass
 
     init_result = await flow.async_step_init(None)
-    assert init_result["type"] == "form"
+    assert init_result["type"] == "menu"
     assert init_result["step_id"] == "init"
 
     save_result = await flow.async_step_init(
