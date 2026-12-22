@@ -23,6 +23,11 @@ from .services import async_setup_services
 _LOGGER = logging.getLogger(__name__)
 
 
+from homeassistant.helpers import config_validation as cv
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Set up the Paseo component."""
     hass.data.setdefault(DOMAIN, {})
