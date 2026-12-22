@@ -151,7 +151,9 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
             url = user_input[CONF_URL].rstrip("/")
             api_key = user_input.get(CONF_API_KEY, "")
             name = user_input.get(CONF_NAME, entry.title)
-            client = PaseoClient(url, api_key=api_key, session=async_get_clientsession(self.hass))
+            client = PaseoClient(
+                url, api_key=api_key, session=async_get_clientsession(self.hass)
+            )
             try:
                 await client.async_get_status()
             except InvalidAuth:
@@ -168,16 +170,22 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 )
         schema = vol.Schema(
             {
-                vol.Required(CONF_NAME, default=entry.data.get(CONF_NAME, DEFAULT_NAME)): build_text_selector(),
-                vol.Required(CONF_URL, default=entry.data.get(CONF_URL, DEFAULT_URL)): build_url_selector(),
-                vol.Optional(CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")): build_password_selector(),
+                vol.Required(
+                    CONF_NAME, default=entry.data.get(CONF_NAME, DEFAULT_NAME)
+                ): build_text_selector(),
+                vol.Required(
+                    CONF_URL, default=entry.data.get(CONF_URL, DEFAULT_URL)
+                ): build_url_selector(),
+                vol.Optional(
+                    CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")
+                ): build_password_selector(),
             }
         )
-        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=schema, errors=errors
+        )
 
-    async def async_step_reauth(
-        self, entry_data: dict[str, Any]
-    ) -> ConfigFlowResult:
+    async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Handle reauthentication request."""
         return await self.async_step_reauth_confirm()
 
@@ -190,7 +198,9 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
         if user_input is not None:
             api_key = user_input.get(CONF_API_KEY, "")
             client = PaseoClient(
-                entry.data[CONF_URL], api_key=api_key, session=async_get_clientsession(self.hass)
+                entry.data[CONF_URL],
+                api_key=api_key,
+                session=async_get_clientsession(self.hass),
             )
             try:
                 await client.async_get_status()
@@ -201,7 +211,9 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
             else:
                 return await self.async_reauth_entry({CONF_API_KEY: api_key})
         schema = vol.Schema({vol.Required(CONF_API_KEY): build_password_selector()})
-        return self.async_show_form(step_id="reauth_confirm", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="reauth_confirm", data_schema=schema, errors=errors
+        )
 
     async def async_step_hassio(
         self, discovery_info: HassioServiceInfo
@@ -272,7 +284,9 @@ class PaseoOptionsFlow(BaseOptionsFlow):
                 ): build_text_selector(),
                 vol.Optional(
                     CONF_AI_TASK_PROMPT,
-                    default=self.get_option(CONF_AI_TASK_PROMPT, DEFAULT_AI_TASK_PROMPT),
+                    default=self.get_option(
+                        CONF_AI_TASK_PROMPT, DEFAULT_AI_TASK_PROMPT
+                    ),
                 ): build_text_selector(multiline=True),
             }
         )
@@ -292,7 +306,9 @@ class PaseoOptionsFlow(BaseOptionsFlow):
                 ): build_text_selector(),
                 vol.Optional(
                     CONF_AUTO_ACCEPT,
-                    default=bool(self.get_option(CONF_AUTO_ACCEPT, DEFAULT_AUTO_ACCEPT)),
+                    default=bool(
+                        self.get_option(CONF_AUTO_ACCEPT, DEFAULT_AUTO_ACCEPT)
+                    ),
                 ): build_boolean_selector(),
                 vol.Optional(
                     CONF_AUTO_SYNC_INTEGRATIONS,
@@ -313,12 +329,25 @@ class PaseoOptionsFlow(BaseOptionsFlow):
         opts = {**discovered, **entry_opts}
         schema = vol.Schema(
             {
-                vol.Optional(CONF_MCPHUB_ENABLED, default=bool(opts.get(CONF_MCPHUB_ENABLED, False))): build_boolean_selector(),
-                vol.Optional(CONF_MCPHUB_URL, default=str(opts.get(CONF_MCPHUB_URL, ""))): build_url_selector(),
-                vol.Optional(CONF_MCPHUB_API_KEY, default=str(opts.get(CONF_MCPHUB_API_KEY, ""))): build_password_selector(),
-                vol.Optional(CONF_AGY_ENABLED, default=bool(opts.get(CONF_AGY_ENABLED, False))): build_boolean_selector(),
-                vol.Optional(CONF_AGY_URL, default=str(opts.get(CONF_AGY_URL, ""))): build_url_selector(),
-                vol.Optional(CONF_AGY_API_KEY, default=str(opts.get(CONF_AGY_API_KEY, ""))): build_password_selector(),
+                vol.Optional(
+                    CONF_MCPHUB_ENABLED,
+                    default=bool(opts.get(CONF_MCPHUB_ENABLED, False)),
+                ): build_boolean_selector(),
+                vol.Optional(
+                    CONF_MCPHUB_URL, default=str(opts.get(CONF_MCPHUB_URL, ""))
+                ): build_url_selector(),
+                vol.Optional(
+                    CONF_MCPHUB_API_KEY, default=str(opts.get(CONF_MCPHUB_API_KEY, ""))
+                ): build_password_selector(),
+                vol.Optional(
+                    CONF_AGY_ENABLED, default=bool(opts.get(CONF_AGY_ENABLED, False))
+                ): build_boolean_selector(),
+                vol.Optional(
+                    CONF_AGY_URL, default=str(opts.get(CONF_AGY_URL, ""))
+                ): build_url_selector(),
+                vol.Optional(
+                    CONF_AGY_API_KEY, default=str(opts.get(CONF_AGY_API_KEY, ""))
+                ): build_password_selector(),
             }
         )
         return self.async_show_form(step_id="integrations", data_schema=schema)
@@ -333,7 +362,9 @@ class PaseoOptionsFlow(BaseOptionsFlow):
             {
                 vol.Optional(
                     CONF_POLL_INTERVAL,
-                    default=int(self.get_option(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL)),
+                    default=int(
+                        self.get_option(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL)
+                    ),
                 ): build_number_selector(10, 3600, step=10, unit="s"),
             }
         )
