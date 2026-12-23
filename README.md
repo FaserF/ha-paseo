@@ -65,6 +65,8 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 | `url` | `config:user` | `string/auto` | Daemon URL |
 | `api_key` | `config:user` | `string/auto` | Daemon Password / API Key (optional) |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `conversation_model` | `options:init` | `option` | Conversation / Assist Model |
 | `prompt` | `options:init` | `option` | Assist System Prompt (Jinja2 templating supported) |
 | `ai_task_model` | `options:init` | `option` | AI Task Model |
