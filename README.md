@@ -35,116 +35,75 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 [🛡️ Security](https://faserf.github.io/ha-paseo/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-Home Assistant custom integration for **Paseo AI Code Studio & Autonomous Agent Daemon**. Seamlessly bridges Home Assistant to your local Edge add-on or remote cloud Paseo instances (Oracle Cloud VM, Dell Precision worker nodes, or Headscale/Tailscale mesh), providing autonomous code modification in `/config`, real-time MCP agent control, native Home Assistant Assist voice pipelines, AI task engines, configuration diagnostics, and full telemetry.
+<!-- readme:auto-start -->
 
----
+## 🏗️ Architecture Overview
 
-## 🌟 Key Features & Platforms
+Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Daemon (`v1.0.2-dev0`)
 
-### 1. 🗣️ Native Assist Voice & Conversation Agent (`conversation.paseo_*`)
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-paseo`
+- **HA Domain:** `paseo` (`local_polling`)
+- **Detected CLI Flags:** 3 option(s)
 
-- **Built-in Smart Home Tool Calling**: Directly control lights, switches, climates, query states, run scripts, and trigger automations via Home Assistant's native LLM Assist API.
-- **Autonomous Multi-Turn Reasoning**: Capable of executing up to 10 sequential tool iterations in a single conversation turn to fulfill complex multi-device instructions.
-- **Template System Prompts**: Full Jinja2 rendering support for system instructions, plus dynamic temperature, top_p, and token parameters.
+## 📋 Prerequisites
 
-### 2. 🧠 Autonomous AI Task Engine (`ai_task.paseo_*`)
+- Home Assistant `2025.1.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
 
-- **Native 2026 AI Task Compliance**: Compliant with Home Assistant's autonomous AI Task specifications.
-- **Automated Smarthome Engineering**: Autonomously draft blueprints, validate YAML syntax, fix broken configurations, and audit smart home automations directly inside `/config`.
+## 🚀 Quickstart
 
-### 3. 📊 Daemon & Server Telemetry Sensors (`sensor.paseo_*`)
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/paseo` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **Paseo**.
 
-- `sensor.paseo_status`: Operational status of the daemon (`operational`, `degraded`, `offline`).
-- `sensor.paseo_latency`: Roundtrip ping response latency in milliseconds.
-- `sensor.paseo_version`: Paseo daemon software version (e.g. `0.11.4`).
-- `sensor.paseo_hostname`: Hostname of the executing worker node (`oracle-paseo`, `edfe50eb-paseo`).
-- `sensor.paseo_active_agents`: Real-time count of active autonomous coding agents.
-- `sensor.paseo_available_mcp_tools`: Count of active Model Context Protocol (MCP) tools registered on the server.
-- `sensor.paseo_workspace`: Active filesystem directory (e.g. `/config`, `/addons`).
+## ⚙️ Configuration
 
-### 4. 🛡️ System Binary Sensors (`binary_sensor.paseo_*`)
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `name` | `config:user` | `string/auto` | Instance Name |
+| `url` | `config:user` | `string/auto` | Daemon URL |
+| `api_key` | `config:user` | `string/auto` | Daemon Password / API Key (optional) |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `conversation_model` | `options:init` | `option` | Conversation / Assist Model |
+| `prompt` | `options:init` | `option` | Assist System Prompt (Jinja2 templating supported) |
+| `ai_task_model` | `options:init` | `option` | AI Task Model |
+| `ai_task_prompt` | `options:init` | `option` | AI Task System Prompt |
+| `workspace` | `options:init` | `option` | Default Workspace Path |
+| `auto_accept` | `options:init` | `option` | Autonomous Execution (Auto-accept tool permissions) |
+| `temperature` | `options:init` | `option` | Generation Temperature |
+| `top_p` | `options:init` | `option` | Top P |
+| `max_tokens` | `options:init` | `option` | Maximum Tokens |
+| `poll_interval` | `options:init` | `option` | Telemetry Polling Interval (seconds) |
+| `auto_sync_integrations` | `options:init` | `option` | Auto-Sync Companion Configs (MCPHub & Antigravity) |
+| `mcphub_enabled` | `options:init` | `option` | Enable ha-mcphub Sync |
+| `mcphub_url` | `options:init` | `option` | MCPHub API URL |
+| `mcphub_api_key` | `options:init` | `option` | MCPHub API Key |
+| `agy_enabled` | `options:init` | `option` | Enable Antigravity Headless Sync |
+| `agy_url` | `options:init` | `option` | Antigravity Headless Status URL |
+| `agy_api_key` | `options:init` | `option` | Antigravity Headless API Token |
 
-- `binary_sensor.paseo_connected`: True when the Paseo daemon is reachable and responding.
-- `binary_sensor.paseo_problem`: Flags connectivity, authentication, or daemon degraded health.
-- `binary_sensor.paseo_busy`: Turns on whenever autonomous agents are actively running.
-- `binary_sensor.paseo_edge_addon_host`: Distinguishes local Home Assistant Edge Add-on instances from remote Cloud nodes.
+## 🔌 Services & Endpoints
 
-### 5. 🎛️ Dynamic Model Selectors (`select.paseo_*`)
+**Home Assistant Services:** `paseo.create_agent`, `paseo.execute_task`, `paseo.refresh_status`, `paseo.send_prompt`, `paseo.stop_agent`, `paseo.validate_config`
 
-- **`select.paseo_conversation_model`**: Dynamically switch the Assist model on the fly (e.g., `omniroute/coding-cascade`, `omniroute/fast-cascade`).
-- **`select.paseo_ai_task_model`**: Dynamically switch the reasoning model for background AI tasks.
+## 🔗 Automatic FaserF Ecosystem Connectors
 
-### 6. ⚡ Autonomous Switches & Action Buttons (`switch` & `button`)
-
-- **`switch.paseo_autonomous_execution`**: Toggle autonomous tool permissions and auto-accept modes.
-- **`button.paseo_refresh_telemetry`**: Force an instant data poll and update diagnostic attributes.
-- **`button.paseo_validate_home_configuration`**: Trigger Home Assistant configuration validation before reloading or restarting.
-
-### 7. 🛠️ Custom Services (`services.yaml`)
-
-- **`paseo.create_agent`**: Spawns an autonomous Paseo agent with custom prompts, roles (`code`, `plan`, `build`, `ask`), and workspace targets.
-- **`paseo.send_prompt`**: Steer or provide follow-up directives to an existing agent.
-- **`paseo.stop_agent`**: Cancel or interrupt an active agent.
-- **`paseo.execute_task`**: Run a one-shot smart home automation task.
-- **`paseo.validate_config`**: Validate Home Assistant configuration.
-- **`paseo.refresh_status`**: Programmatically trigger a coordinator refresh.
-
----
-
-<!-- ha-marketplace:exclude-start -->
-## 🚀 Installation
-
-### Option 1: Home Assistant Marketplace (fka HACS) (Recommended)
-
-1. Open **Home Assistant Marketplace (fka HACS)** in Home Assistant.
-2. Navigate to **Integrations**, click the three dots in the upper right corner, and select **Custom repositories**.
-3. Add `https://github.com/FaserF/ha-paseo` with category **Integration**.
-4. Search for **Paseo**, click **Download**, and restart Home Assistant.
-
-### Option 2: Manual Installation
-
-1. Download the latest release zip from the [Releases page](https://github.com/FaserF/ha-paseo/releases).
-2. Unpack and copy the `custom_components/paseo/` directory into your Home Assistant `<config_dir>/custom_components/paseo/`.
-3. Restart Home Assistant.
-
----
-<!-- ha-marketplace:exclude-end -->
-
-## ⚙️ Configuration & Multi-Node Support
-
-Paseo supports configuring multiple instances simultaneously (e.g., your **Oracle Cloud VM Paseo** and your **Home Assistant Edge Add-on Paseo**).
-
-1. In Home Assistant, navigate to **Settings > Devices & Services > Add Integration**.
-2. Search for **Paseo**.
-3. Fill in the connection settings:
-   - **Instance Name**: e.g., `Oracle VM Paseo` or `Home Assistant Paseo Edge`
-   - **Daemon URL**: e.g., `http://100.64.0.1:6767` (Oracle VM) or `http://127.0.0.1:6767` / `http://100.64.0.2:6767` (Edge Add-on)
-   - **Daemon Password / API Key**: Optional bearer password configured on the daemon.
-
----
-
-## 🧪 Testing & Quality Assurance
-
-This integration adheres to strict semantic versioning (`major.minor.patch`), robust linting with `ruff`, strict type checking with `mypy`, and automated test suites with `pytest`.
-
-Run the test suite locally:
-
-```bash
-pytest tests/ -v
-```
-
----
-
-## 🔌 Recommended Hardware & Ecosystem Links
-
-| Device / Service | Integration Use Case | Link |
+| Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Home Assistant Green & Official Hardware** | Recommended hardware foundation for local Home Assistant integrations | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
-| **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
+| **Paseo IDE** | `auto-discovery` | Remote agent & workspace orchestration |
 
----
-<!-- readme:custom-end -->
+## 🛠️ Troubleshooting
+
+- `cannot_connect`: Failed to connect to Paseo. Please verify the endpoint URL and port (default: 6767).
+- `invalid_auth`: Invalid authentication credentials (Paseo password mismatch).
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: An unexpected error occurred while communicating with Paseo.
+
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
