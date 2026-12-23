@@ -91,7 +91,7 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 
 | Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Paseo IDE** | `auto-discovery` | Remote agent & workspace orchestration |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
 ## 🛠️ Troubleshooting
 
