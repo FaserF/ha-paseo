@@ -60,6 +60,7 @@ PLATFORMS: Final = [
     Platform.BUTTON,
     Platform.SWITCH,
     Platform.SELECT,
+    Platform.UPDATE,
     getattr(Platform, "AI_TASK", "ai_task"),
 ]
 
