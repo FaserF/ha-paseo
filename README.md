@@ -44,7 +44,7 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-paseo`
 - **HA Domain:** `paseo` (`local_polling`)
-- **Detected CLI Flags:** 8 option(s)
+- **Detected CLI Flags:** 3 option(s)
 
 ## 📋 Prerequisites
 
@@ -91,7 +91,7 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 
 | Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Paseo IDE** | `auto-discovery` | Remote agent & workspace orchestration |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
 ## 🛠️ Troubleshooting
 
