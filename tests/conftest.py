@@ -281,6 +281,7 @@ ha_const.Platform = types.SimpleNamespace(
     TTS="tts",
     IMAGE="image",
     AI_TASK="ai_task",
+    UPDATE="update",
 )
 ha_const.CONF_NAME = "name"
 ha_const.UnitOfTime = types.SimpleNamespace(MILLISECONDS="ms")
