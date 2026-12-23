@@ -10,6 +10,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+
 from .client import CannotConnect, InvalidAuth, PaseoClient
 from .const import CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL, DOMAIN
 
@@ -44,7 +49,9 @@ class PaseoDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except InvalidAuth as err:
             raise UpdateFailed(f"Authentication failed: {err}") from err
         except CannotConnect as err:
-            raise UpdateFailed(f"Error communicating with Paseo daemon: {err}") from err
+            raise UpdateFailedUnreachable(
+                f"Error communicating with Paseo daemon: {err}"
+            ) from err
         except Exception as err:
             raise UpdateFailed(f"Unexpected error updating Paseo: {err}") from err
 
