@@ -314,10 +314,15 @@ class MockUpdateFailed(MockHomeAssistantError):
     pass
 
 
+class MockUpdateFailedUnreachable(MockUpdateFailed):
+    pass
+
+
 coord_module = sys.modules["homeassistant.helpers.update_coordinator"]
 coord_module.DataUpdateCoordinator = MockDataUpdateCoordinator
 coord_module.CoordinatorEntity = MockCoordinatorEntity
 coord_module.UpdateFailed = MockUpdateFailed
+coord_module.UpdateFailedUnreachable = MockUpdateFailedUnreachable
 
 entity_module = sys.modules["homeassistant.helpers.entity"]
 entity_module.Entity = MockEntity
