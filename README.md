@@ -28,9 +28,9 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-paseo/](https://faserf.github.io/ha-paseo/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-paseo/](https://faserf.github.io/ha-paseo/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [🛡️ Security](https://faserf.github.io/ha-paseo/security/)
 <!-- readme:docs-end -->
