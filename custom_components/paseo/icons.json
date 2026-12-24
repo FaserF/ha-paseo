@@ -1,0 +1,62 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "default": "mdi:lan-connect"
+      },
+      "problem": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "busy": {
+        "default": "mdi:progress-clock"
+      },
+      "edge_addon": {
+        "default": "mdi:puzzle-outline"
+      }
+    },
+    "sensor": {
+      "status": {
+        "default": "mdi:heart-pulse"
+      },
+      "latency": {
+        "default": "mdi:timer-outline"
+      },
+      "version": {
+        "default": "mdi:tag-outline"
+      },
+      "hostname": {
+        "default": "mdi:server"
+      },
+      "active_agents": {
+        "default": "mdi:robot-outline"
+      },
+      "tools_count": {
+        "default": "mdi:tools"
+      },
+      "workspace": {
+        "default": "mdi:folder-outline"
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      },
+      "validate_config": {
+        "default": "mdi:check-decagram-outline"
+      }
+    },
+    "switch": {
+      "autonomous_execution": {
+        "default": "mdi:auto-fix"
+      }
+    }
+  },
+  "services": {
+    "create_agent": "mdi:robot-outline",
+    "send_prompt": "mdi:send-outline",
+    "stop_agent": "mdi:stop-circle-outline",
+    "execute_task": "mdi:play-circle-outline",
+    "validate_config": "mdi:check-decagram-outline",
+    "refresh_status": "mdi:refresh"
+  }
+}
