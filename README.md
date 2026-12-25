@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Paseo&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Home%20Assistant%20custom%20integration%20for%20Paseo%20AI%20Code%20Studio%20%26%20Autonomous%20Agent%20Daemon&descAlignY=68&descSize=18" alt="Paseo Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-paseo" alt="Paseo Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Paseo
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-paseo/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-paseo/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-paseo/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-paseo/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-paseo/latest/paseo.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-paseo/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-paseo?style=flat-square)](https://github.com/FaserF/ha-paseo/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-paseo.svg?style=flat-square)](LICENSE)
@@ -21,10 +21,7 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-paseo/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-paseo/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-paseo/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-paseo/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
