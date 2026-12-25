@@ -1,6 +1,7 @@
 """Tests for the Paseo DataUpdateCoordinator."""
 
 import pytest
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.paseo.client import CannotConnect, InvalidAuth
@@ -29,7 +30,7 @@ async def test_coordinator_update_auth_failure(
     mock_client.async_get_status.side_effect = InvalidAuth("bad key")
     coordinator = PaseoDataUpdateCoordinator(mock_hass, mock_config_entry, mock_client)
 
-    with pytest.raises(UpdateFailed):
+    with pytest.raises(ConfigEntryAuthFailed):
         await coordinator._async_update_data()
 
 
