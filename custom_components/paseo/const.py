@@ -19,6 +19,7 @@ CONF_AI_TASK_MODEL: Final = "ai_task_model"
 CONF_AI_TASK_PROMPT: Final = "ai_task_prompt"
 CONF_WORKSPACE: Final = "workspace"
 CONF_AUTO_ACCEPT: Final = "auto_accept"
+CONF_EMIT_LIFECYCLE_EVENTS: Final = "emit_lifecycle_events"
 CONF_POLL_INTERVAL: Final = "poll_interval"
 CONF_AUTO_SYNC_INTEGRATIONS: Final = "auto_sync_integrations"
 CONF_MCPHUB_ENABLED: Final = "mcphub_enabled"
@@ -36,6 +37,7 @@ DEFAULT_FAST_MODEL: Final = "default"
 DEFAULT_WORKSPACE: Final = "/config"
 DEFAULT_POLL_INTERVAL: Final = 180
 DEFAULT_AUTO_ACCEPT: Final = True
+DEFAULT_EMIT_LIFECYCLE_EVENTS: Final = True
 
 DEFAULT_AI_TASK_PROMPT: Final = (
     "You are Paseo's autonomous reasoning engine. Analyze smart home data, audit YAML configurations, "
@@ -68,11 +70,17 @@ PLATFORMS: Final = [
 SERVICE_CREATE_AGENT: Final = "create_agent"
 SERVICE_SEND_PROMPT: Final = "send_prompt"
 SERVICE_STOP_AGENT: Final = "stop_agent"
+SERVICE_RESPOND_PERMISSION: Final = "respond_permission"
 SERVICE_EXECUTE_TASK: Final = "execute_task"
 SERVICE_VALIDATE_CONFIG: Final = "validate_config"
 SERVICE_REFRESH_STATUS: Final = "refresh_status"
 SERVICE_LIST_SERVERS: Final = "list_servers"
 SERVICE_SYNC_INTEGRATIONS: Final = "sync_integrations"
+
+# Lifecycle events
+EVENT_PERMISSION_REQUESTED: Final = "paseo_permission_requested"
+EVENT_AGENT_COMPLETED: Final = "paseo_agent_completed"
+EVENT_AGENT_FAILED: Final = "paseo_agent_failed"
 
 # Data dict keys
 DATA_COORDINATOR: Final = "coordinator"

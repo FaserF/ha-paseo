@@ -24,6 +24,7 @@ from .const import (
     CONF_API_KEY,
     CONF_AUTO_ACCEPT,
     CONF_AUTO_SYNC_INTEGRATIONS,
+    CONF_EMIT_LIFECYCLE_EVENTS,
     CONF_MCPHUB_API_KEY,
     CONF_MCPHUB_ENABLED,
     CONF_MCPHUB_URL,
@@ -34,6 +35,7 @@ from .const import (
     DEFAULT_AI_TASK_MODEL,
     DEFAULT_AI_TASK_PROMPT,
     DEFAULT_AUTO_ACCEPT,
+    DEFAULT_EMIT_LIFECYCLE_EVENTS,
     DEFAULT_NAME,
     DEFAULT_POLL_INTERVAL,
     DEFAULT_URL,
@@ -313,6 +315,14 @@ class PaseoOptionsFlow(BaseOptionsFlow):
                 vol.Optional(
                     CONF_AUTO_SYNC_INTEGRATIONS,
                     default=bool(self.get_option(CONF_AUTO_SYNC_INTEGRATIONS, True)),
+                ): build_boolean_selector(),
+                vol.Optional(
+                    CONF_EMIT_LIFECYCLE_EVENTS,
+                    default=bool(
+                        self.get_option(
+                            CONF_EMIT_LIFECYCLE_EVENTS, DEFAULT_EMIT_LIFECYCLE_EVENTS
+                        )
+                    ),
                 ): build_boolean_selector(),
             }
         )

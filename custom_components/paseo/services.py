@@ -16,6 +16,7 @@ from .const import (
     SERVICE_EXECUTE_TASK,
     SERVICE_LIST_SERVERS,
     SERVICE_REFRESH_STATUS,
+    SERVICE_RESPOND_PERMISSION,
     SERVICE_SEND_PROMPT,
     SERVICE_STOP_AGENT,
     SERVICE_SYNC_INTEGRATIONS,
@@ -47,6 +48,16 @@ SCHEMA_SEND_PROMPT = vol.Schema(
 SCHEMA_STOP_AGENT = vol.Schema(
     {
         vol.Required("agent_id"): cv.string,
+        vol.Optional("config_entry_id"): cv.string,
+    }
+)
+
+SCHEMA_RESPOND_PERMISSION = vol.Schema(
+    {
+        vol.Required("agent_id"): cv.string,
+        vol.Required("request_id"): cv.string,
+        vol.Optional("behavior", default="allow"): vol.In(["allow", "deny"]),
+        vol.Optional("message", default=""): cv.string,
         vol.Optional("config_entry_id"): cv.string,
     }
 )
@@ -117,6 +128,17 @@ async def async_setup_services(hass: HomeAssistant) -> None:
 
         _LOGGER.info("Sending prompt to Paseo agent '%s'", agent_id)
         await client.async_send_agent_prompt(agent_id=agent_id, prompt=prompt)
+        await coordinator.async_request_refresh()
+
+    async def handle_respond_permission(call: ServiceCall) -> None:
+        """Handle responding to a pending Paseo permission request."""
+        client, coordinator = _get_entry_client(hass, call)
+        await client.async_respond_permission(
+            agent_id=call.data["agent_id"],
+            request_id=call.data["request_id"],
+            behavior=call.data.get("behavior", "allow"),
+            message=call.data.get("message", ""),
+        )
         await coordinator.async_request_refresh()
 
     async def handle_stop_agent(call: ServiceCall) -> None:
@@ -236,6 +258,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         (SERVICE_CREATE_AGENT, handle_create_agent, SCHEMA_CREATE_AGENT),
         (SERVICE_SEND_PROMPT, handle_send_prompt, SCHEMA_SEND_PROMPT),
         (SERVICE_STOP_AGENT, handle_stop_agent, SCHEMA_STOP_AGENT),
+        (SERVICE_RESPOND_PERMISSION, handle_respond_permission, SCHEMA_RESPOND_PERMISSION),
         (SERVICE_EXECUTE_TASK, handle_execute_task, SCHEMA_EXECUTE_TASK),
         (SERVICE_VALIDATE_CONFIG, handle_validate_config, SCHEMA_TARGET),
         (SERVICE_REFRESH_STATUS, handle_refresh_status, SCHEMA_TARGET),

@@ -101,6 +101,46 @@ stop_agent:
         config_entry:
           integration: paseo
 
+respond_permission:
+  name: Respond to Permission Request
+  description: Allow or deny a pending Paseo agent permission request.
+  fields:
+    agent_id:
+      name: Agent ID
+      description: ID of the agent waiting for permission.
+      required: true
+      selector:
+        text:
+    request_id:
+      name: Request ID
+      description: Pending permission request ID.
+      required: true
+      selector:
+        text:
+    behavior:
+      name: Decision
+      description: Permission decision (allow or deny).
+      required: false
+      default: "allow"
+      selector:
+        select:
+          options:
+            - allow
+            - deny
+    message:
+      name: Optional Message
+      description: Optional rationale sent with the permission response.
+      required: false
+      selector:
+        text:
+    config_entry_id:
+      name: Target Paseo Instance
+      description: Optional config entry ID.
+      required: false
+      selector:
+        config_entry:
+          integration: paseo
+
 execute_task:
   name: Execute AI Task
   description: One-shot execution of an autonomous smart home reasoning or code task.
