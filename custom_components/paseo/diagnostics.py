@@ -4,12 +4,26 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
 from .coordinator import PaseoDataUpdateCoordinator
-from .helpers import redact_sensitive
+
+TO_REDACT: set[str] = {
+    "api_key",
+    "password",
+    "token",
+    "secret",
+    "authorization",
+    "cookie",
+    "access_token",
+    "refresh_token",
+    "mcphub_api_key",
+    "agy_api_key",
+    "github_token",
+}
 
 
 async def async_get_config_entry_diagnostics(
@@ -25,8 +39,8 @@ async def async_get_config_entry_diagnostics(
             "version": entry.version,
             "domain": entry.domain,
             "title": entry.title,
-            "data": redact_sensitive(dict(entry.data)),
-            "options": redact_sensitive(dict(entry.options)),
+            "data": async_redact_data(dict(entry.data), TO_REDACT),
+            "options": async_redact_data(dict(entry.options), TO_REDACT),
         },
-        "coordinator_data": redact_sensitive(dict(coordinator.data or {})),
+        "coordinator_data": async_redact_data(dict(coordinator.data or {}), TO_REDACT),
     }

@@ -137,9 +137,11 @@ class MockDataUpdateCoordinator:
         name: str,
         update_interval: Any = None,
         update_method: Any = None,
+        config_entry: Any = None,
     ) -> None:
         self.hass = hass
         self.logger = logger
+        self.config_entry = config_entry
         self.name = name
         self.update_interval = update_interval
         self.update_method = update_method
@@ -438,10 +440,14 @@ diag_module = sys.modules["homeassistant.components.diagnostics"]
 
 
 def mock_async_redact_data(data: dict[str, Any], to_redact: Any) -> dict[str, Any]:
-    redacted = dict(data)
-    for k in data:
+    redacted: dict[str, Any] = {}
+    for k, v in data.items():
         if k in to_redact:
             redacted[k] = "**REDACTED**"
+        elif isinstance(v, dict):
+            redacted[k] = mock_async_redact_data(v, to_redact)
+        else:
+            redacted[k] = v
     return redacted
 
 

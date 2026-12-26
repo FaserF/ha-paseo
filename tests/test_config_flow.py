@@ -126,3 +126,67 @@ async def test_options_flow(mock_hass, mock_config_entry):
     assert save_result["type"] == "create_entry"
     assert save_result["data"][CONF_AI_TASK_MODEL] == "omniroute/fast-cascade"
     assert save_result["data"]["auto_accept"] is False
+
+
+@pytest.mark.asyncio
+async def test_flow_reauth_confirm(mock_hass, mock_config_entry, mock_client):
+    """Test reauthentication flow updates token and aborts cleanly."""
+    flow = PaseoConfigFlow()
+    flow.hass = mock_hass
+    flow._get_reauth_entry = lambda: mock_config_entry
+    flow.async_update_reload_and_abort = lambda entry, **kw: {
+        "type": "abort",
+        "reason": "reauth_successful",
+        "data_updates": kw.get("data_updates", {}),
+    }
+
+    form = await flow.async_step_reauth(mock_config_entry.data)
+    assert form["type"] == "form"
+    assert form["step_id"] == "reauth_confirm"
+
+    with patch(
+        "custom_components.paseo.config_flow.PaseoClient", return_value=mock_client
+    ):
+        mock_client.async_get_status.side_effect = InvalidAuth("bad key")
+        err_res = await flow.async_step_reauth_confirm({CONF_API_KEY: "still_wrong"})
+        assert err_res["type"] == "form"
+        assert err_res["errors"]["base"] == "invalid_auth"
+
+        mock_client.async_get_status.side_effect = None
+        ok_res = await flow.async_step_reauth_confirm({CONF_API_KEY: "new_valid_key"})
+        assert ok_res["type"] == "abort"
+        assert ok_res["reason"] == "reauth_successful"
+        assert ok_res["data_updates"][CONF_API_KEY] == "new_valid_key"
+
+
+@pytest.mark.asyncio
+async def test_flow_reconfigure(mock_hass, mock_config_entry, mock_client):
+    """Test reconfigure flow validates connection and updates entry."""
+    flow = PaseoConfigFlow()
+    flow.hass = mock_hass
+    flow._get_reconfigure_entry = lambda: mock_config_entry
+    flow.async_update_reload_and_abort = lambda entry, **kw: {
+        "type": "abort",
+        "reason": "reconfigure_successful",
+        "data_updates": kw.get("data_updates", {}),
+        "title": kw.get("title"),
+    }
+
+    form = await flow.async_step_reconfigure(None)
+    assert form["type"] == "form"
+    assert form["step_id"] == "reconfigure"
+
+    with patch(
+        "custom_components.paseo.config_flow.PaseoClient", return_value=mock_client
+    ):
+        res = await flow.async_step_reconfigure(
+            {
+                CONF_NAME: "Renamed Paseo",
+                CONF_URL: "http://127.0.0.1:6768",
+                CONF_API_KEY: "updated_key",
+            }
+        )
+        assert res["type"] == "abort"
+        assert res["reason"] == "reconfigure_successful"
+        assert res["title"] == "Renamed Paseo"
+        assert res["data_updates"][CONF_URL] == "http://127.0.0.1:6768"
