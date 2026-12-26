@@ -37,16 +37,16 @@ async def test_flow_user_success(mock_hass, mock_client):
     ):
         result = await flow.async_step_user(
             {
-                CONF_NAME: "Oracle VM Paseo",
-                CONF_URL: "http://100.64.0.1:6767",
+                CONF_NAME: "Paseo Test",
+                CONF_URL: "http://paseo.example.com:6767",
                 CONF_API_KEY: "secret_pass",
             }
         )
         if result["type"] == "form" and result.get("step_id") == "privacy":
             result = await flow.async_step_privacy({"privacy_accepted": True})
         assert result["type"] == "create_entry"
-        assert result["title"] == "Oracle VM Paseo"
-        assert result["data"][CONF_URL] == "http://100.64.0.1:6767"
+        assert result["title"] == "Paseo Test"
+        assert result["data"][CONF_URL] == "http://paseo.example.com:6767"
         assert result["data"]["server_id"] == "srv_test123"
 
 

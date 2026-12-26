@@ -102,7 +102,7 @@ class PaseoConfigFlow(BaseConfigFlow, domain=DOMAIN):
                     await self.async_set_unique_id(server_id)
                     self._abort_if_unique_id_configured()
 
-                title = name if name != DEFAULT_NAME else hostname
+                title = name or DEFAULT_NAME
                 return await self.async_finish_with_privacy(
                     title=title,
                     data={

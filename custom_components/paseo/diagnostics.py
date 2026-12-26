@@ -23,6 +23,31 @@ TO_REDACT: set[str] = {
     "mcphub_api_key",
     "agy_api_key",
     "github_token",
+    "url",
+    "host",
+    "hostname",
+    "ip",
+    "ip_address",
+    "email",
+    "username",
+    "phone",
+}
+
+ISSUE_KEYS_TO_REDACT: set[str] = {
+    "api_key",
+    "password",
+    "token",
+    "secret",
+    "authorization",
+    "cookie",
+    "url",
+    "host",
+    "hostname",
+    "ip",
+    "ip_address",
+    "email",
+    "username",
+    "phone",
 }
 
 

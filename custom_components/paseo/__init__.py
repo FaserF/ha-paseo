@@ -19,6 +19,7 @@ from .const import (
 )
 from .coordinator import PaseoDataUpdateCoordinator
 from .frontend import async_setup_frontend
+from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -37,6 +38,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Paseo from a config entry."""
     hass.data.setdefault(DOMAIN, {})
+    await async_sanitize_entry_and_registry(hass, entry, "Paseo")
 
     url = entry.data[CONF_URL]
     api_key = entry.data.get(CONF_API_KEY)
