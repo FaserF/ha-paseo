@@ -8,6 +8,35 @@
           "name": "Instance Name",
           "url": "Daemon URL",
           "api_key": "Daemon Password / API Key (optional)"
+        },
+        "data_description": {
+          "name": "Friendly label used for this Paseo instance and its Home Assistant device.",
+          "url": "Base HTTP or HTTPS URL of the Paseo daemon, including port (default: 6767).",
+          "api_key": "Optional bearer token or daemon password required when authentication is enabled on Paseo."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Paseo",
+        "description": "Update the instance name, endpoint URL, or authentication token for this Paseo daemon.",
+        "data": {
+          "name": "Instance Name",
+          "url": "Daemon URL",
+          "api_key": "Daemon Password / API Key (optional)"
+        },
+        "data_description": {
+          "name": "Updated friendly label for this Paseo instance.",
+          "url": "Updated base HTTP or HTTPS URL of the Paseo daemon (default port: 6767).",
+          "api_key": "Updated bearer token or daemon password; leave empty only if authentication is disabled."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Paseo",
+        "description": "The saved password or bearer token was rejected by Paseo. Enter the current daemon password or bearer token to resume polling.",
+        "data": {
+          "api_key": "Daemon Password / API Key"
+        },
+        "data_description": {
+          "api_key": "Current bearer token or password configured on your Paseo daemon."
         }
       },
       "privacy": {
@@ -17,12 +46,17 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Confirm that you reviewed how Paseo connects to your configured daemon and processes telemetry.",
+          "sentinel_issues_opt_in": "When HA Sentinel is installed, optionally send redacted error diagnostics to help resolve bugs.",
+          "sentinel_analytics_opt_in": "When HA Sentinel is installed, optionally share anonymous usage counters with no personal data."
         }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to Paseo. Please verify the endpoint URL and port (default: 6767).",
-      "invalid_auth": "Invalid authentication credentials (Paseo password mismatch).",
+      "invalid_auth": "Authentication failed: the Paseo password or bearer token was rejected. Verify the token configured on your Paseo daemon and update it via Reauthenticate or Reconfigure.",
       "unknown": "An unexpected error occurred while communicating with Paseo.",
       "privacy_required": "Please confirm the data processing notice to continue.",
       "timeout": "Connection timed out. Please try again.",
@@ -50,6 +84,12 @@
       "init": {
         "title": "Paseo Options",
         "description": "Fine-tune models, workspace directories, autonomous execution policies, and reasoning prompts.",
+        "menu_options": {
+          "ai_models": "AI Models & Prompt",
+          "workspace": "Workspace & Execution",
+          "integrations": "Companion Integrations",
+          "polling": "Polling Interval"
+        },
         "data": {
           "conversation_model": "Conversation / Assist Model",
           "prompt": "Assist System Prompt (Jinja2 templating supported)",
@@ -69,14 +109,92 @@
           "agy_url": "Antigravity Headless Status URL",
           "agy_api_key": "Antigravity Headless API Token"
         },
+        "data_description": {
+          "conversation_model": "Model identifier used for Conversation and Assist responses.",
+          "prompt": "System prompt guiding Conversation and Assist replies; Jinja2 templates are supported.",
+          "ai_task_model": "Default model identifier passed when spawning autonomous Paseo AI tasks.",
+          "ai_task_prompt": "Base system instruction prepended to autonomous AI task prompts.",
+          "workspace": "Default filesystem directory on the Paseo worker used for agent tasks.",
+          "auto_accept": "Allow Paseo agents to execute approved tool calls without waiting for manual confirmation.",
+          "temperature": "Sampling temperature controlling randomness of generated responses.",
+          "top_p": "Nucleus sampling probability cutoff for token generation.",
+          "max_tokens": "Upper limit on tokens generated per model response.",
+          "poll_interval": "Seconds between telemetry polls to the Paseo daemon (10–3600).",
+          "auto_sync_integrations": "Automatically push discovered MCPHub and Antigravity Headless settings to Paseo.",
+          "mcphub_enabled": "Synchronize your configured ha-mcphub endpoint with Paseo.",
+          "mcphub_url": "Base API URL of your MCPHub instance.",
+          "mcphub_api_key": "Bearer token used to authenticate against MCPHub.",
+          "agy_enabled": "Synchronize your configured Antigravity Headless instance with Paseo.",
+          "agy_url": "Status endpoint URL of your Antigravity Headless instance.",
+          "agy_api_key": "API token used to authenticate against Antigravity Headless."
+        },
         "sections": {
           "github_api": {
             "name": "GitHub API (Optional)",
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional personal access token overriding HA Sentinel for GitHub update checks."
             }
           }
+        }
+      },
+      "ai_models": {
+        "title": "AI Models & Prompt",
+        "description": "Configure the default model and system prompt used for Paseo AI tasks.",
+        "data": {
+          "ai_task_model": "AI Task Model",
+          "ai_task_prompt": "AI Task System Prompt"
+        },
+        "data_description": {
+          "ai_task_model": "Default model identifier passed when spawning autonomous Paseo AI tasks.",
+          "ai_task_prompt": "Base system instruction prepended to autonomous AI task prompts."
+        }
+      },
+      "workspace": {
+        "title": "Workspace & Execution",
+        "description": "Configure the default workspace path and autonomous execution settings.",
+        "data": {
+          "workspace": "Default Workspace Path",
+          "auto_accept": "Autonomous Execution (Auto-accept tool permissions)",
+          "auto_sync_integrations": "Auto-Sync Companion Configs (MCPHub & Antigravity)"
+        },
+        "data_description": {
+          "workspace": "Default filesystem directory on the Paseo worker used for agent tasks.",
+          "auto_accept": "Allow Paseo agents to execute approved tool calls without waiting for manual confirmation.",
+          "auto_sync_integrations": "Automatically push discovered MCPHub and Antigravity Headless settings to Paseo."
+        }
+      },
+      "integrations": {
+        "title": "Companion Integrations",
+        "description": "Configure optional MCPHub and Antigravity Headless endpoints synced to Paseo.",
+        "data": {
+          "mcphub_enabled": "Enable ha-mcphub Sync",
+          "mcphub_url": "MCPHub API URL",
+          "mcphub_api_key": "MCPHub API Key",
+          "agy_enabled": "Enable Antigravity Headless Sync",
+          "agy_url": "Antigravity Headless Status URL",
+          "agy_api_key": "Antigravity Headless API Token"
+        },
+        "data_description": {
+          "mcphub_enabled": "Synchronize your configured ha-mcphub endpoint with Paseo.",
+          "mcphub_url": "Base API URL of your MCPHub instance.",
+          "mcphub_api_key": "Bearer token used to authenticate against MCPHub.",
+          "agy_enabled": "Synchronize your configured Antigravity Headless instance with Paseo.",
+          "agy_url": "Status endpoint URL of your Antigravity Headless instance.",
+          "agy_api_key": "API token used to authenticate against Antigravity Headless."
+        }
+      },
+      "polling": {
+        "title": "Polling Interval",
+        "description": "Adjust how frequently Home Assistant polls Paseo for telemetry.",
+        "data": {
+          "poll_interval": "Telemetry Polling Interval (seconds)"
+        },
+        "data_description": {
+          "poll_interval": "Seconds between telemetry polls to the Paseo daemon (10–3600)."
         }
       }
     }
@@ -165,6 +283,14 @@
     "refresh_status": {
       "name": "Refresh Telemetry",
       "description": "Force an immediate polling cycle for Paseo server state."
+    },
+    "list_servers": {
+      "name": "List Paseo Servers",
+      "description": "Return all configured Paseo instances for multi-server discovery."
+    },
+    "sync_integrations": {
+      "name": "Sync Companion Integrations",
+      "description": "Push discovered MCPHub and Antigravity Headless configurations to Paseo."
     }
   },
   "issues": {

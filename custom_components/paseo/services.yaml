@@ -166,3 +166,19 @@ refresh_status:
         config_entry:
           integration: paseo
 
+list_servers:
+  name: List Paseo Servers
+  description: Return all configured Paseo instances for multi-server discovery.
+
+sync_integrations:
+  name: Sync Companion Integrations
+  description: Push discovered MCPHub and Antigravity Headless configurations to Paseo.
+  fields:
+    config_entry_id:
+      name: Target Paseo Instance
+      description: Optional config entry ID.
+      required: false
+      selector:
+        config_entry:
+          integration: paseo
+

@@ -57,6 +57,8 @@
     "stop_agent": "mdi:stop-circle-outline",
     "execute_task": "mdi:play-circle-outline",
     "validate_config": "mdi:check-decagram-outline",
-    "refresh_status": "mdi:refresh"
+    "refresh_status": "mdi:refresh",
+    "list_servers": "mdi:server-network",
+    "sync_integrations": "mdi:sync"
   }
 }
