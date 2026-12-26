@@ -48,6 +48,7 @@ export function renderCustomView(
         type="button"
         class="fp-btn fp-btn-sm"
         ?disabled=${cb.busyAction === "validate"}
+        aria-busy=${cb.busyAction === "validate" ? "true" : "false"}
         @click=${() => cb.onCallService("validate", "paseo", "validate_config")}
       >
         ${cb.busyAction === "validate" ? "Validating…" : "Validate Config"}
@@ -56,6 +57,7 @@ export function renderCustomView(
         type="button"
         class="fp-btn fp-btn-primary fp-btn-sm"
         ?disabled=${cb.busyAction === "refresh"}
+        aria-busy=${cb.busyAction === "refresh" ? "true" : "false"}
         @click=${() => cb.onCallService("refresh", "paseo", "refresh_status")}
       >
         ${cb.busyAction === "refresh" ? "Refreshing…" : "Refresh Status"}
@@ -75,7 +77,11 @@ export function renderCustomView(
 
       ${cb.actionFeedback
         ? html`
-            <div class="fp-banner ${cb.actionFeedback.tone === "ok" ? "fp-banner-ok" : "fp-banner-err"}" role="status">
+            <div
+              class="fp-banner ${cb.actionFeedback.tone === "ok" ? "fp-banner-ok" : "fp-banner-err"}"
+              role=${cb.actionFeedback.tone === "err" ? "alert" : "status"}
+              aria-live=${cb.actionFeedback.tone === "err" ? "assertive" : "polite"}
+            >
               <span>${cb.actionFeedback.message}</span>
             </div>
           `
@@ -205,6 +211,7 @@ export function renderCustomView(
                               type="button"
                               class="fp-btn fp-btn-sm"
                               ?disabled=${cb.busyAction === `refresh:${row.id}`}
+                              aria-busy=${cb.busyAction === `refresh:${row.id}` ? "true" : "false"}
                               @click=${() => {
                                 if (row.refreshButtonId) {
                                   cb.onCallService(`refresh:${row.id}`, "button", "press", {
@@ -223,6 +230,7 @@ export function renderCustomView(
                                     type="button"
                                     class="fp-btn fp-btn-sm"
                                     ?disabled=${cb.busyAction === `auto:${row.id}`}
+                                    aria-busy=${cb.busyAction === `auto:${row.id}` ? "true" : "false"}
                                     @click=${() =>
                                       cb.onCallService(`auto:${row.id}`, "switch", "toggle", {
                                         entity_id: row.autonomousSwitchId,
@@ -254,10 +262,35 @@ export function renderCustomView(
                             type="button"
                             class="fp-btn fp-btn-sm"
                             ?disabled=${cb.busyAction === `refresh:${row.id}`}
-                            @click=${() => cb.onCallService(`refresh:${row.id}`, "paseo", "refresh_status")}
+                            aria-busy=${cb.busyAction === `refresh:${row.id}` ? "true" : "false"}
+                            @click=${() => {
+                              if (row.refreshButtonId) {
+                                cb.onCallService(`refresh:${row.id}`, "button", "press", {
+                                  entity_id: row.refreshButtonId,
+                                });
+                              } else {
+                                cb.onCallService(`refresh:${row.id}`, "paseo", "refresh_status");
+                              }
+                            }}
                           >
                             Refresh
                           </button>
+                          ${row.autonomousSwitchId
+                            ? html`
+                                <button
+                                  type="button"
+                                  class="fp-btn fp-btn-sm"
+                                  ?disabled=${cb.busyAction === `auto:${row.id}`}
+                                  aria-busy=${cb.busyAction === `auto:${row.id}` ? "true" : "false"}
+                                  @click=${() =>
+                                    cb.onCallService(`auto:${row.id}`, "switch", "toggle", {
+                                      entity_id: row.autonomousSwitchId,
+                                    })}
+                                >
+                                  ${row.autonomous ? "Auto On" : "Auto Off"}
+                                </button>
+                              `
+                            : nothing}
                         </div>
                       </div>
                     `,

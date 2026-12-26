@@ -162,7 +162,11 @@ export function extractPaseoSnapshot(
           ? 100
           : 0,
     displayValue: `${fmtNumber(h.activeAgents)} agents • ${fmtNumber(h.toolsCount)} tools`,
-    color: h.problem ? "var(--ha-ui-loss)" : h.busy ? "var(--faserf-accent)" : "var(--faserf-accent)",
+    color: h.problem
+      ? "var(--ha-ui-loss)"
+      : h.busy
+        ? "var(--faserf-warn, var(--faserf-accent))"
+        : "var(--faserf-accent)",
   }));
 
   const sparklineAgents =
