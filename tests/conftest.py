@@ -2,7 +2,6 @@
 
 import sys
 import types
-from dataclasses import dataclass
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -35,213 +34,23 @@ if "voluptuous" not in sys.modules:
     vol_mock.All = lambda *args: lambda val: val
     sys.modules["voluptuous"] = vol_mock
 
+from pathlib import Path
+
 import pytest
 
+TESTS_DIR = str(Path(__file__).resolve().parent)
+if TESTS_DIR not in sys.path:
+    sys.path.insert(0, TESTS_DIR)
 
-def mock_submodule(name: str) -> None:
-    """Recursively mock submodules to ensure they are available in sys.modules."""
-    parts = name.split(".")
-    for i in range(1, len(parts) + 1):
-        full_name = ".".join(parts[:i])
-        if full_name not in sys.modules:
-            mock = MagicMock()
-            sys.modules[full_name] = mock
-            if i > 1:
-                parent_name = ".".join(parts[: i - 1])
-                setattr(sys.modules[parent_name], parts[i - 1], mock)
-
-
-@dataclass(frozen=True, kw_only=True)
-class MockEntityDescription:
-    """Base class for mocked entity descriptions."""
-
-    key: str
-    name: str | None = None
-    icon: str | None = None
-    entity_registry_enabled_default: bool = True
-    entity_category: Any = None
-    translation_key: str | None = None
-    has_entity_name: bool = False
-    device_class: Any = None
-    native_unit_of_measurement: str | None = None
-    state_class: Any = None
-    options: list[str] | None = None
-
-
-class MockEntity:
-    """Base class for mocked Home Assistant entities."""
-
-    _attr_has_entity_name: bool = False
-    _attr_name: str | None = None
-    _attr_unique_id: str | None = None
-    _attr_device_info: dict[str, Any] | None = None
-    _attr_extra_state_attributes: dict[str, Any] | None = None
-    _attr_icon: str | None = None
-    entity_description: Any = None
-    hass: Any = None
-
-    @property
-    def name(self) -> str | None:
-        if self._attr_name is not None:
-            return self._attr_name
-        if hasattr(self, "entity_description") and self.entity_description:
-            return getattr(self.entity_description, "name", None)
-        return None
-
-    @property
-    def unique_id(self) -> str | None:
-        return self._attr_unique_id
-
-    @property
-    def device_info(self) -> dict[str, Any] | None:
-        return self._attr_device_info
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        return self._attr_extra_state_attributes
-
-    def async_write_ha_state(self) -> None:
-        pass
-
-
-class MockCoordinatorEntity(MockEntity):
-    """Base class for coordinator entities."""
-
-    @classmethod
-    def __class_getitem__(cls, _):
-        return cls
-
-    def __init__(self, coordinator: Any) -> None:
-        self.coordinator = coordinator
-        self.hass = getattr(coordinator, "hass", None)
-
-    @property
-    def available(self) -> bool:
-        if self.coordinator and hasattr(self.coordinator, "last_update_success"):
-            return self.coordinator.last_update_success
-        return True
-
-
-class MockDataUpdateCoordinator:
-    """Mock DataUpdateCoordinator."""
-
-    @classmethod
-    def __class_getitem__(cls, _):
-        return cls
-
-    def __init__(
-        self,
-        hass: Any,
-        logger: Any,
-        *,
-        name: str,
-        update_interval: Any = None,
-        update_method: Any = None,
-        config_entry: Any = None,
-    ) -> None:
-        self.hass = hass
-        self.logger = logger
-        self.config_entry = config_entry
-        self.name = name
-        self.update_interval = update_interval
-        self.update_method = update_method
-        self.data: Any = None
-        self.last_update_success = True
-        self._listeners: list[Any] = []
-
-    def async_add_listener(self, update_callback: Any, context: Any = None) -> Any:
-        self._listeners.append(update_callback)
-        return lambda: self._listeners.remove(update_callback)
-
-    async def async_refresh(self) -> None:
-        if hasattr(self, "_async_update_data"):
-            self.data = await self._async_update_data()
-
-    async def async_config_entry_first_refresh(self) -> None:
-        await self.async_refresh()
-
-
-class MockConfigFlow:
-    """Mock ConfigFlow."""
-
-    def __init_subclass__(cls, domain: str | None = None, **kwargs: Any) -> None:
-        super().__init_subclass__(**kwargs)
-        cls._domain = domain
-
-    def __init__(self) -> None:
-        self.hass: Any = None
-        self._unique_id: str | None = None
-
-    async def async_set_unique_id(self, unique_id: str) -> None:
-        self._unique_id = unique_id
-
-    def _abort_if_unique_id_configured(self) -> None:
-        pass
-
-    def async_show_form(
-        self,
-        *,
-        step_id: str,
-        data_schema: Any = None,
-        errors: dict[str, str] | None = None,
-        description_placeholders: dict[str, str] | None = None,
-    ) -> dict[str, Any]:
-        return {
-            "type": "form",
-            "step_id": step_id,
-            "data_schema": data_schema,
-            "errors": errors or {},
-            "description_placeholders": description_placeholders or {},
-        }
-
-    def async_create_entry(
-        self,
-        *,
-        title: str,
-        data: dict[str, Any],
-        options: dict[str, Any] | None = None,
-        description: str | None = None,
-        description_placeholders: dict[str, str] | None = None,
-    ) -> dict[str, Any]:
-        return {
-            "type": "create_entry",
-            "title": title,
-            "data": data,
-            "options": options or {},
-            "description": description,
-            "description_placeholders": description_placeholders,
-        }
-
-    def async_abort(self, *, reason: str) -> dict[str, Any]:
-        return {"type": "abort", "reason": reason}
-
-
-class MockOptionsFlow:
-    """Mock OptionsFlow."""
-
-    def __init__(self, config_entry: Any = None) -> None:
-        self.config_entry = config_entry
-        self.hass: Any = None
-
-    def async_show_form(
-        self,
-        *,
-        step_id: str,
-        data_schema: Any = None,
-        errors: dict[str, str] | None = None,
-    ) -> dict[str, Any]:
-        return {
-            "type": "form",
-            "step_id": step_id,
-            "data_schema": data_schema,
-            "errors": errors or {},
-        }
-
-    def async_create_entry(
-        self, *, title: str = "", data: dict[str, Any]
-    ) -> dict[str, Any]:
-        return {"type": "create_entry", "title": title, "data": data}
-
+from ha_mock_helpers import (
+    MockConfigFlow,
+    MockCoordinatorEntity,
+    MockDataUpdateCoordinator,
+    MockEntity,
+    MockEntityDescription,
+    MockOptionsFlow,
+    mock_submodule,
+)
 
 # Setup homeassistant mock structure
 mock_submodule("homeassistant.const")
@@ -467,104 +276,9 @@ class MockDeviceInfo(dict):
 dr_module.DeviceInfo = MockDeviceInfo
 dr_module.DeviceEntryType = types.SimpleNamespace(SERVICE="service")
 
-# Conversation module
-conv_module = sys.modules["homeassistant.components.conversation"]
+from ha_mock_components import register_component_mocks
 
-
-class MockConversationEntity(MockEntity):
-    _attr_supported_features = 1
-
-
-conv_module.ConversationEntity = MockConversationEntity
-conv_module.ConversationEntityFeature = types.SimpleNamespace(CONTROL=1)
-
-
-@dataclass
-class MockConversationInput:
-    text: str
-    context: Any = None
-    conversation_id: str | None = None
-    device_id: str | None = None
-    language: str = "en"
-    agent_id: str | None = None
-
-
-conv_module.ConversationInput = MockConversationInput
-
-
-@dataclass
-class MockConversationResult:
-    response: Any
-    conversation_id: str | None = None
-
-
-conv_module.ConversationResult = MockConversationResult
-
-
-class MockIntentResponse:
-    def __init__(self, language: str = "en") -> None:
-        self.language = language
-        self.speech: dict[str, Any] = {"plain": {"speech": ""}}
-
-    def async_set_speech(self, speech: str) -> None:
-        self.speech = {"plain": {"speech": speech}}
-
-
-conv_module.intent = types.SimpleNamespace(IntentResponse=MockIntentResponse)
-mock_submodule("homeassistant.helpers.intent")
-sys.modules["homeassistant.helpers.intent"].IntentResponse = MockIntentResponse
-
-# STT Module
-stt_mod = sys.modules["homeassistant.components.stt"]
-
-
-class MockSpeechToTextEntity(MockEntity):
-    pass
-
-
-@dataclass
-class MockSpeechResult:
-    text: str
-    result: Any
-
-
-stt_mod.SpeechToTextEntity = MockSpeechToTextEntity
-stt_mod.SpeechMetadata = MagicMock
-stt_mod.SpeechResult = MockSpeechResult
-stt_mod.SpeechResultState = types.SimpleNamespace(SUCCESS="success", ERROR="error")
-stt_mod.AudioFormats = types.SimpleNamespace(WAV="wav", OGG="ogg")
-stt_mod.AudioCodecs = types.SimpleNamespace(PCM="pcm", OPUS="opus")
-stt_mod.AudioBitRates = types.SimpleNamespace(BITRATE_16=16, BITRATE_32=32)
-stt_mod.AudioSampleRates = types.SimpleNamespace(
-    SAMPLERATE_8000=8000,
-    SAMPLERATE_16000=16000,
-    SAMPLERATE_44100=44100,
-    SAMPLERATE_48000=48000,
-)
-stt_mod.AudioChannels = types.SimpleNamespace(CHANNEL_MONO=1, CHANNEL_STEREO=2)
-
-# TTS Module
-tts_mod = sys.modules["homeassistant.components.tts"]
-
-
-class MockTextToSpeechEntity(MockEntity):
-    pass
-
-
-tts_mod.TextToSpeechEntity = MockTextToSpeechEntity
-tts_mod.TtsAudioType = Any
-
-# Image Module
-img_mod = sys.modules["homeassistant.components.image"]
-
-
-class MockImageEntity(MockEntity):
-    def __init__(self, hass: Any = None) -> None:
-        super().__init__()
-        self.hass = hass
-
-
-img_mod.ImageEntity = MockImageEntity
+register_component_mocks()
 
 cfg_module = sys.modules["homeassistant.config_entries"]
 cfg_module.ConfigFlow = MockConfigFlow
