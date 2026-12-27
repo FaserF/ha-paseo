@@ -18,6 +18,7 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import PaseoDataUpdateCoordinator
+from .device_identity import format_instance_title, should_upgrade_legacy_title
 from .frontend import async_setup_frontend
 from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_setup_services
@@ -41,6 +42,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_sanitize_entry_and_registry(hass, entry, "Paseo")
 
     url = entry.data[CONF_URL]
+    auto_title = format_instance_title(
+        "Paseo",
+        host=str(url),
+        force_suffix=True,
+    )
+    if should_upgrade_legacy_title(entry.title, "Paseo", auto_title):
+        hass.config_entries.async_update_entry(entry, title=auto_title)
     api_key = entry.data.get(CONF_API_KEY)
     session = async_get_clientsession(hass)
 
