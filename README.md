@@ -1,50 +1,44 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Paseo&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Home%20Assistant%20custom%20integration%20for%20Paseo%20AI%20Code%20Studio%20%26%20Autonomous%20Agent%20Daemon&descAlignY=68&descSize=18" alt="Paseo Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-paseo" alt="Paseo Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Paseo
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-paseo/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-paseo/actions/workflows/ci.yml)
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-paseo/latest/paseo.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-paseo/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-paseo/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-paseo/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/FaserF/ha-paseo/latest/paseo.zip?label=Downloads&style=flat-square)](https://github.com/FaserF/ha-paseo/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-paseo?style=flat-square)](https://github.com/FaserF/ha-paseo/releases)
-[![License](https://img.shields.io/github/license/FaserF/ha-paseo.svg?style=flat-square)](LICENSE)
-[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-paseo&category=integration)
+[![License](https://img.shields.io/github/license/FaserF/ha-paseo?style=flat-square)](LICENSE)
+[![Home Assistant Marketplace](https://img.shields.io/badge/HA-Marketplace-blue?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-paseo&category=integration)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=paseo)
-[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-paseo/)
+[![Documentation](https://img.shields.io/badge/docs-Documentation-blue?style=flat-square)](https://faserf.github.io/ha-paseo/)
 <!-- ha-marketplace:exclude-end -->
 
 Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Daemon
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-paseo/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-paseo/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-paseo/) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-paseo/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
 ## 📖 Website, Live Demo & Documentation
 
-> Explore the website & interactive documentation at **[https://faserf.github.io/ha-paseo/](https://faserf.github.io/ha-paseo/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the documentation at **[https://faserf.github.io/ha-paseo/](https://faserf.github.io/ha-paseo/)** — configuration guides, usage examples, and troubleshooting.
 
 [🛡️ Security](https://faserf.github.io/ha-paseo/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 
-## 🏗️ Architecture Overview
+## 🏗️ Overview
 
-Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Daemon (`v1.0.2-dev0`)
+Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Daemon
 
-- **Type:** `ha-integration`
-- **Repository:** `https://github.com/FaserF/ha-paseo`
-- **HA Domain:** `paseo` (`local_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Home Assistant Domain:** `paseo` (`local_polling`)
 
 ## 📋 Prerequisites
 
@@ -53,7 +47,7 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 
 ## 🚀 Quickstart
 
-1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/paseo` into your HA `/config/custom_components/`.
+1. Install via **Home Assistant Marketplace** or copy `custom_components/paseo` into your HA `/config/custom_components/`.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & Services → Add Integration** and select **Paseo**.
 
@@ -61,44 +55,45 @@ Home Assistant custom integration for Paseo AI Code Studio & Autonomous Agent Da
 
 | Key | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `name` | `config:user` | `string/auto` | Instance Name |
-| `url` | `config:user` | `string/auto` | Daemon URL |
-| `api_key` | `config:user` | `string/auto` | Daemon Password / API Key (optional) |
+| `name` | `config:user, config:reconfigure` | `string/auto` | Instance Name |
+| `url` | `config:user, config:reconfigure` | `string/auto` | Daemon URL |
+| `api_key` | `config:user, config:reconfigure, config:reauth_confirm` | `string/auto` | Daemon Password / API Key (optional) |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
 | `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
 | `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `conversation_model` | `options:init` | `option` | Conversation / Assist Model |
 | `prompt` | `options:init` | `option` | Assist System Prompt (Jinja2 templating supported) |
-| `ai_task_model` | `options:init` | `option` | AI Task Model |
-| `ai_task_prompt` | `options:init` | `option` | AI Task System Prompt |
-| `workspace` | `options:init` | `option` | Default Workspace Path |
-| `auto_accept` | `options:init` | `option` | Autonomous Execution (Auto-accept tool permissions) |
+| `ai_task_model` | `options:init, options:ai_models` | `option` | AI Task Model |
+| `ai_task_prompt` | `options:init, options:ai_models` | `option` | AI Task System Prompt |
+| `workspace` | `options:init, options:workspace` | `option` | Default Workspace Path |
+| `auto_accept` | `options:init, options:workspace` | `option` | Autonomous Execution (Auto-accept tool permissions) |
+| `emit_lifecycle_events` | `options:init, options:workspace` | `option` | Emit permission & agent lifecycle events |
 | `temperature` | `options:init` | `option` | Generation Temperature |
 | `top_p` | `options:init` | `option` | Top P |
 | `max_tokens` | `options:init` | `option` | Maximum Tokens |
-| `poll_interval` | `options:init` | `option` | Telemetry Polling Interval (seconds) |
-| `auto_sync_integrations` | `options:init` | `option` | Auto-Sync Companion Configs (MCPHub & Antigravity) |
-| `mcphub_enabled` | `options:init` | `option` | Enable ha-mcphub Sync |
-| `mcphub_url` | `options:init` | `option` | MCPHub API URL |
-| `mcphub_api_key` | `options:init` | `option` | MCPHub API Key |
-| `agy_enabled` | `options:init` | `option` | Enable Antigravity Headless Sync |
-| `agy_url` | `options:init` | `option` | Antigravity Headless Status URL |
-| `agy_api_key` | `options:init` | `option` | Antigravity Headless API Token |
+| `poll_interval` | `options:init, options:polling` | `option` | Telemetry Polling Interval (seconds) |
+| `auto_sync_integrations` | `options:init, options:workspace` | `option` | Auto-Sync Companion Configs (MCPHub & Antigravity) |
+| `mcphub_enabled` | `options:init, options:integrations` | `option` | Enable ha-mcphub Sync |
+| `mcphub_url` | `options:init, options:integrations` | `option` | MCPHub API URL |
+| `mcphub_api_key` | `options:init, options:integrations` | `option` | MCPHub API Key |
+| `agy_enabled` | `options:init, options:integrations` | `option` | Enable Antigravity Headless Sync |
+| `agy_url` | `options:init, options:integrations` | `option` | Antigravity Headless Status URL |
+| `agy_api_key` | `options:init, options:integrations` | `option` | Antigravity Headless API Token |
 
 ## 🔌 Services & Endpoints
 
-**Home Assistant Services:** `paseo.create_agent`, `paseo.execute_task`, `paseo.refresh_status`, `paseo.send_prompt`, `paseo.stop_agent`, `paseo.validate_config`
+**Home Assistant Services:** `paseo.create_agent`, `paseo.execute_task`, `paseo.list_servers`, `paseo.refresh_status`, `paseo.respond_permission`, `paseo.send_prompt`, `paseo.stop_agent`, `paseo.sync_integrations`, `paseo.validate_config`
 
-## 🔗 Automatic FaserF Ecosystem Connectors
+## 🔌 Integrations & Protocols
 
-| Connector | Protocol | Integration |
+| Integration | Protocol | Description |
 | :--- | :--- | :--- |
-| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
+| **Paseo IDE** | `auto-discovery` | Remote agent & workspace orchestration |
 
 ## 🛠️ Troubleshooting
 
 - `cannot_connect`: Failed to connect to Paseo. Please verify the endpoint URL and port (default: 6767).
-- `invalid_auth`: Invalid authentication credentials (Paseo password mismatch).
+- `invalid_auth`: Authentication failed: the Paseo password or bearer token was rejected. Verify the token configured on your Paseo daemon and update it via Reauthenticate or Reconfigure.
 - `invalid_url`: Invalid URL format.
 - `no_results`: No matching results found. Please adjust your search.
 - `privacy_required`: Please confirm the data processing notice to continue.
@@ -139,14 +134,6 @@ More sponsorship options: [https://github.com/sponsors/FaserF](https://github.co
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
-## 🤖 Autonomous Agent Commands
-
-Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
-
-- `@faserf-hermes-agent review` — Request an on-demand automated code review.
-- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
-- `@faserf-hermes-agent help` — Display supported commands and capabilities.
-
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-paseo/issues).
